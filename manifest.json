@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "DeepSeek Plan/Build Mode",
-  "version": "1.0.0",
-  "description": "Adds Plan/Build mode toggle and always-on prompt rules to DeepSeek chat.",
-  "permissions": ["storage", "scripting", "activeTab", "tabs"],
+  "version": "1.4.0",
+  "description": "Plan/Build mode toggle, skills, /commands and always-on prompt rules for DeepSeek chat.",
+  "permissions": ["storage"],
   "host_permissions": ["https://chat.deepseek.com/*"],
   "web_accessible_resources": [
     {
@@ -14,17 +14,36 @@
   "content_scripts": [
     {
       "matches": ["https://chat.deepseek.com/*"],
-      "js": ["content.js"],
-      "css": ["styles.css"],
+      "js": [
+        "lib/core.js",
+        "lib/patch-engine.js",
+        "lib/workspace.js",
+        "lib/workspace-snapshot.js",
+        "lib/skills.js",
+        "lib/prompt.js",
+        "lib/diff-renderer.js",
+        "lib/file-tracker.js",
+        "lib/file-interceptor.js",
+        "lib/apply-panel.js",
+        "lib/mode-button.js",
+        "lib/skills-panel.js",
+        "lib/commands.js",
+        "lib/composer-commands.js",
+        "content.js"
+      ],
+      "css": [
+        "styles/toolbar.css",
+        "styles/skills-panel.css",
+        "styles/diff-viewer.css",
+        "styles/apply-panel.css",
+        "styles/command-palette.css",
+        "styles/composer-banner.css"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }
   ],
   "icons": {
-    "128": "icon128.png"
-  },
-  "action": {
-    "default_title": "DeepSeek Plan/Build Mode",
-    "default_popup": "popup.html"
+    "128": "icon/icon128.png"
   }
 }

@@ -1,0 +1,288 @@
+/* =========================================================================
+   Apply panel (Diffs floating panel)
+   ========================================================================= */
+
+.ds-apply-panel {
+  --ds-panel-bg: #ffffff;
+  --ds-panel-border: rgba(0, 0, 0, 0.12);
+  --ds-panel-fg: rgb(15, 17, 20);
+  --ds-panel-muted: rgba(15, 17, 20, 0.55);
+  --ds-panel-hover: rgba(0, 0, 0, 0.04);
+  --ds-panel-sep: rgba(0, 0, 0, 0.08);
+  --ds-accent: rgb(59, 130, 246);
+  --ds-accent-bg: rgba(59, 130, 246, 0.12);
+  --ds-accent-bg-hover: rgba(59, 130, 246, 0.22);
+  --ds-accent-fg: rgb(37, 99, 235);
+  --ds-add: rgb(22, 163, 74);
+  --ds-del: rgb(220, 38, 38);
+
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 340px;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-panel-bg);
+  border: 1px solid var(--ds-panel-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  z-index: 999997;
+  font-size: 12.5px;
+  color: var(--ds-panel-fg);
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.ds-apply-panel--collapsed .ds-apply-panel__list,
+.ds-apply-panel--collapsed .ds-apply-panel__filters,
+.ds-apply-panel--collapsed .ds-apply-panel__actions {
+  display: none;
+}
+
+/* --- Header --- */
+.ds-apply-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--ds-accent-bg);
+  border-bottom: 1px solid var(--ds-panel-sep);
+}
+.ds-apply-panel__header-left {
+  flex: 1;
+  min-width: 0;
+}
+.ds-apply-panel__title {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.ds-apply-panel__count {
+  color: var(--ds-panel-muted);
+  font-weight: 500;
+}
+.ds-apply-panel__sub {
+  font-size: 11px;
+  color: var(--ds-panel-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.ds-apply-panel__toggle {
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+  color: inherit;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+.ds-apply-panel__toggle:hover {
+  background: var(--ds-panel-hover);
+}
+
+/* --- Filters --- */
+.ds-apply-panel__filters {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ds-panel-sep);
+}
+.ds-apply-panel__chip {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-panel-border);
+  background: transparent;
+  color: var(--ds-panel-fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ds-apply-panel__chip:hover {
+  background: var(--ds-panel-hover);
+}
+.ds-apply-panel__chip.is-active {
+  background: var(--ds-accent-bg);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: var(--ds-accent-fg);
+}
+
+/* --- List --- */
+.ds-apply-panel__list {
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.ds-apply-panel__hint {
+  padding: 10px 12px;
+  color: var(--ds-panel-muted);
+  font-style: italic;
+  font-size: 11.5px;
+}
+.ds-apply-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+}
+.ds-apply-panel__row:hover {
+  background: var(--ds-panel-hover);
+}
+.ds-apply-panel__info {
+  flex: 1;
+  min-width: 0;
+}
+.ds-apply-panel__path-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ds-apply-panel__path {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-apply-panel__turn {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.15);
+  color: rgb(126, 34, 206);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+}
+.ds-apply-panel__count-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--ds-panel-muted);
+}
+.ds-apply-panel__stats {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin-top: 2px;
+}
+.ds-apply-panel__added { color: var(--ds-add); }
+.ds-apply-panel__removed { color: var(--ds-del); }
+
+/* --- Buttons --- */
+.ds-apply-panel__btn {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-panel-border);
+  background: transparent;
+  color: var(--ds-panel-fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ds-apply-panel__btn:hover:not(:disabled) {
+  background: var(--ds-panel-hover);
+}
+.ds-apply-panel__btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ds-apply-panel__btn--primary {
+  background: var(--ds-accent-bg);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: var(--ds-accent-fg);
+}
+.ds-apply-panel__btn--primary:hover:not(:disabled) {
+  background: var(--ds-accent-bg-hover);
+}
+.ds-apply-panel__btn--row {
+  flex: 0 0 auto;
+  min-width: 74px;
+}
+
+/* --- Actions bar --- */
+.ds-apply-panel__actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--ds-panel-sep);
+}
+.ds-apply-panel__actions .ds-apply-panel__btn {
+  flex: 1;
+}
+
+/* Small "/commit" hint chip */
+.ds-apply-panel__kbd-hint {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ds-panel-muted);
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--ds-accent-bg);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  user-select: none;
+  align-self: center;
+}
+
+/* --- Toast --- */
+.ds-apply-panel__toast {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 56px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(15, 17, 20, 0.92);
+  color: #ffffff;
+  font-size: 11.5px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+  text-align: center;
+}
+.ds-apply-panel__toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ds-apply-panel__toast--error {
+  background: rgba(220, 38, 38, 0.95);
+}
+
+/* --- Dark mode --- */
+@media (prefers-color-scheme: dark) {
+  .ds-apply-panel {
+    --ds-panel-bg: #1e1f22;
+    --ds-panel-border: rgba(255, 255, 255, 0.12);
+    --ds-panel-fg: rgb(230, 232, 235);
+    --ds-panel-muted: rgba(230, 232, 235, 0.55);
+    --ds-panel-hover: rgba(255, 255, 255, 0.05);
+    --ds-panel-sep: rgba(255, 255, 255, 0.1);
+    --ds-accent-bg: rgba(59, 130, 246, 0.2);
+    --ds-accent-bg-hover: rgba(59, 130, 246, 0.3);
+    --ds-accent-fg: rgb(147, 197, 253);
+    --ds-add: rgb(74, 222, 128);
+    --ds-del: rgb(248, 113, 113);
+  }
+  .ds-apply-panel__turn {
+    background: rgba(168, 85, 247, 0.25);
+    color: rgb(216, 180, 254);
+  }
+  .ds-apply-panel__toast {
+    background: rgba(255, 255, 255, 0.92);
+    color: rgb(15, 17, 20);
+  }
+  .ds-apply-panel__toast--error {
+    background: rgba(220, 38, 38, 0.95);
+    color: #ffffff;
+  }
+}
