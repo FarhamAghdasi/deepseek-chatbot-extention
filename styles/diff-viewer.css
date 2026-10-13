@@ -65,6 +65,7 @@
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
+  margin-left: auto;
 }
 .ds-diff-view__close:hover {
   background: rgba(220, 38, 38, 0.12);

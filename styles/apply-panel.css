@@ -207,6 +207,20 @@
   flex: 0 0 auto;
   min-width: 74px;
 }
+.ds-apply-panel__btn--ignore {
+  flex: 0 0 auto;
+  min-width: 58px;
+  font-size: 11px;
+  color: var(--ds-panel-muted);
+}
+
+/* Ignored rows: dimmed and struck-through, skipped by Apply All. */
+.ds-apply-panel__row--ignored {
+  opacity: 0.45;
+}
+.ds-apply-panel__row--ignored .ds-apply-panel__path {
+  text-decoration: line-through;
+}
 
 /* --- Actions bar --- */
 .ds-apply-panel__actions {
