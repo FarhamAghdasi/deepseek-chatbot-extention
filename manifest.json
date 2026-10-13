@@ -24,6 +24,7 @@
         "lib/diff-renderer.js",
         "lib/file-tracker.js",
         "lib/file-interceptor.js",
+        "lib/context-saver.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
         "lib/skills-panel.js",

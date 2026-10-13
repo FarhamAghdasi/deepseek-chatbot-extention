@@ -22,6 +22,7 @@
       ["DiffRenderer", "lib/diff-renderer.js"],
       ["FileTracker", "lib/file-tracker.js"],
       ["FileInterceptor", "lib/file-interceptor.js"],
+      ["ContextSaver", "lib/context-saver.js"],
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
     ];
