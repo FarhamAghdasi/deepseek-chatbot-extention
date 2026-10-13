@@ -177,6 +177,18 @@
 }
 .ds-apply-panel__added { color: var(--ds-add); }
 .ds-apply-panel__removed { color: var(--ds-del); }
+.ds-apply-panel__new-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.15);
+  color: rgb(5, 150, 105);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
 
 /* --- Buttons --- */
 .ds-apply-panel__btn {
@@ -271,6 +283,19 @@
 .ds-apply-panel__errors .ds-apply-panel__btn {
   flex: 0 0 auto;
 }
+.ds-apply-panel__errors-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgb(180, 83, 9);
+  user-select: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.ds-apply-panel__errors-auto input {
+  margin: 0;
+}
 
 /* --- Actions bar --- */
 .ds-apply-panel__actions {
@@ -344,6 +369,10 @@
     background: rgba(168, 85, 247, 0.25);
     color: rgb(216, 180, 254);
   }
+  .ds-apply-panel__new-badge {
+    background: rgba(16, 185, 129, 0.25);
+    color: rgb(110, 231, 183);
+  }
   .ds-apply-panel__toast {
     background: rgba(255, 255, 255, 0.92);
     color: rgb(15, 17, 20);
@@ -357,6 +386,9 @@
     border-top-color: rgba(245, 158, 11, 0.45);
   }
   .ds-apply-panel__errors-msg {
+    color: rgb(251, 191, 36);
+  }
+  .ds-apply-panel__errors-auto {
     color: rgb(251, 191, 36);
   }
 }

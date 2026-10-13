@@ -24,6 +24,7 @@
       ["FileInterceptor", "lib/file-interceptor.js"],
       ["ContextSaver", "lib/context-saver.js"],
       ["TokenMeter", "lib/token-meter.js"],
+      ["TurnExporter", "lib/turn-exporter.js"],
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
     ];
@@ -102,6 +103,7 @@
         pending = false;
         if (DS.DiffRenderer) DS.DiffRenderer.processAll();
         if (DS.FileTracker) DS.FileTracker.scanAll();
+        if (DS.TurnExporter) DS.TurnExporter.scan();
         if (DS.ApplyPanel) DS.ApplyPanel.refresh(false);
       }, 300);
     });
@@ -110,6 +112,7 @@
     mountButtons();
     if (DS.DiffRenderer) DS.DiffRenderer.processAll();
     if (DS.FileTracker) DS.FileTracker.scanAll();
+    if (DS.TurnExporter) DS.TurnExporter.scan();
     if (DS.ApplyPanel) DS.ApplyPanel.refresh();
   }
 

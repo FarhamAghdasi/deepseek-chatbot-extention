@@ -26,6 +26,7 @@
         "lib/file-interceptor.js",
         "lib/context-saver.js",
         "lib/token-meter.js",
+        "lib/turn-exporter.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
         "lib/skills-panel.js",
@@ -39,7 +40,8 @@
         "styles/diff-viewer.css",
         "styles/apply-panel.css",
         "styles/command-palette.css",
-        "styles/composer-banner.css"
+        "styles/composer-banner.css",
+        "styles/turn-exporter.css"
       ],
       "run_at": "document_idle",
       "all_frames": false
