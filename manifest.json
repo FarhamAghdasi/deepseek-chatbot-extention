@@ -27,6 +27,7 @@
         "lib/context-saver.js",
         "lib/token-meter.js",
         "lib/turn-exporter.js",
+        "lib/question-card.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
         "lib/skills-panel.js",
@@ -41,7 +42,8 @@
         "styles/apply-panel.css",
         "styles/command-palette.css",
         "styles/composer-banner.css",
-        "styles/turn-exporter.css"
+        "styles/turn-exporter.css",
+        "styles/question-card.css"
       ],
       "run_at": "document_idle",
       "all_frames": false

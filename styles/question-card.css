@@ -1,0 +1,267 @@
+.ds-qcard {
+  margin: 8px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: rgb(15, 17, 20);
+}
+.ds-qcard__header {
+  font-weight: 600;
+  margin-bottom: 10px;.ds-qcard__header {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.ds-qcard__progress {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.ds-qcard__progress-fill {
+  height: 100%;
+  width: 0;
+  background: rgba(59, 130, 246, 0.7);
+  transition: width 0.2s ease;
+}
+.ds-qcard__review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ds-qcard__review-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.ds-qcard__review-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.ds-qcard__review-q {
+  font-weight: 500;
+  font-size: 12.5px;
+}
+.ds-qcard__review-a {
+  font-size: 12.5px;
+  color: rgba(15, 17, 20, 0.75);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ds-qcard__review-a.is-empty {
+  color: rgba(15, 17, 20, 0.4);
+  font-style: italic;
+}
+.ds-qcard__btn {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.ds-qcard__btn:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+.ds-qcard__btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.04);
+}
+.ds-qcard__btn--back {
+  color: rgba(15, 17, 20, 0.75);
+}
+.ds-qcard__btn--next {
+  margin-left: auto;
+  border-color: rgba(59, 130, 246, 0.55);
+  background: rgba(59, 130, 246, 0.12);
+  color: rgb(37, 99, 235);
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.15);
+}
+.ds-qcard__btn--next:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(59, 130, 246, 0.7);
+}
+  font-size: 13px;
+}
+.ds-qcard__q { margin-bottom: 12px; }
+.ds-qcard__label {
+  font-weight: 500;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.ds-qcard__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ds-qcard__opt {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.ds-qcard__opt::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+.ds-qcard__opt:hover { background: rgba(0, 0, 0, 0.04); }
+.ds-qcard__opt.is-active {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.55);
+  color: rgb(37, 99, 235);
+}
+.ds-qcard__opt.is-active::before {
+  border-color: rgb(37, 99, 235);
+  background:
+    radial-gradient(circle, rgb(37, 99, 235) 0 3px, transparent 3.5px),
+    #ffffff;
+}
+.ds-qcard__other,
+.ds-qcard__text {
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  min-width: 140px;
+  flex: 1 1 140px;
+  box-sizing: border-box;
+}
+.ds-qcard__text {
+  width: 100%;
+  resize: vertical;
+}
+.ds-qcard__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ds-qcard__submit {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 130, 246, 0.75);
+  background: rgb(59, 130, 246);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.25);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.ds-qcard__submit:hover:not(:disabled) {
+  background: rgb(37, 99, 235);
+  border-color: rgb(37, 99, 235);
+}
+.ds-qcard__submit:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+.ds-qcard__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ds-qcard--answered {
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ds-qcard__progress {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .ds-qcard__review-row {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  .ds-qcard__review-a {
+    color: rgba(230, 232, 235, 0.75);
+  }
+  .ds-qcard__review-a.is-empty {
+    color: rgba(230, 232, 235, 0.4);
+  }
+  .ds-qcard__btn {
+    background: #1e1f22;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .ds-qcard__btn--back { color: rgba(230, 232, 235, 0.75); }
+  .ds-qcard__btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ds-qcard__btn--next {
+    background: rgba(59, 130, 246, 0.2);
+    color: rgb(147, 197, 253);
+  }
+  .ds-qcard__btn--next:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.32);
+  }
+  .ds-qcard__submit {
+    background: rgb(59, 130, 246);
+    border-color: rgb(59, 130, 246);
+    color: #ffffff;
+  }
+  .ds-qcard__submit:hover:not(:disabled) {
+    background: rgb(37, 99, 235);
+    border-color: rgb(37, 99, 235);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ds-qcard {
+    background: #1e1f22;
+    color: rgb(230, 232, 235);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .ds-qcard__opt { border-color: rgba(255, 255, 255, 0.2); }
+  .ds-qcard__opt::before {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .ds-qcard__opt:hover { background: rgba(255, 255, 255, 0.08); }
+  .ds-qcard__opt.is-active {
+    background: rgba(59, 130, 246, 0.25);
+    color: rgb(147, 197, 253);
+  }
+  .ds-qcard__opt.is-active::before {
+    border-color: rgb(147, 197, 253);
+    background:
+      radial-gradient(circle, rgb(147, 197, 253) 0 3px, transparent 3.5px),
+      #1e1f22;
+  }
+  .ds-qcard__other,
+  .ds-qcard__text {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .ds-qcard__submit {
+    background: rgba(59, 130, 246, 0.2);
+    color: rgb(147, 197, 253);
+  }
+  .ds-qcard__submit:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.32);
+  }
+}
