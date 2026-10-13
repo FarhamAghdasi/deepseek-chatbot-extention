@@ -55,6 +55,108 @@
   outline-offset: 2px;
 }
 
+/* --- Context budget meter --- */
+.ds-token-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin-left: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: transparent;
+  color: rgb(15, 17, 20);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  user-select: none;
+  contain: layout style;
+}
+.ds-token-meter__bar {
+  display: inline-block;
+  width: 42px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.ds-token-meter__fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: rgba(59, 130, 246, 0.7);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.ds-token-meter--warn .ds-token-meter__fill {
+  background: rgba(245, 158, 11, 0.9);
+}
+.ds-token-meter--over .ds-token-meter__fill {
+  background: rgba(220, 38, 38, 0.9);
+}
+.ds-token-meter--warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: rgb(180, 83, 9);
+}
+.ds-token-meter--over {
+  border-color: rgba(220, 38, 38, 0.55);
+  color: rgb(185, 28, 28);
+}
+.ds-token-meter:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.ds-token-meter:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+
+/* --- Context usage popup --- */
+.ds-token-meter__popup {
+  position: fixed;
+  z-index: 2147483602;
+  min-width: 260px;
+  max-width: 340px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  color: rgb(15, 17, 20);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+}
+.ds-token-meter__popup-title {
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(15, 17, 20, 0.6);
+  margin-bottom: 6px;
+}
+.ds-token-meter__popup-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+.ds-token-meter__popup-row:last-child {
+  border-bottom: none;
+}
+.ds-token-meter__popup-row--total {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+.ds-token-meter__popup-label {
+  color: rgba(15, 17, 20, 0.75);
+}
+.ds-token-meter__popup-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
 /* --- Skills button --- */
 .ds-skills-toggle-button {
   display: inline-flex;
@@ -106,4 +208,21 @@
   .ds-skills-toggle-button:hover {
     background: rgba(255, 255, 255, 0.08);
   }
+  .ds-token-meter {
+    color: rgb(230, 232, 235);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .ds-token-meter__bar { background: rgba(255, 255, 255, 0.12); }
+  .ds-token-meter--warn { color: rgb(251, 191, 36); }
+  .ds-token-meter--over { color: rgb(248, 113, 113); }
+  .ds-token-meter:hover { background: rgba(255, 255, 255, 0.08); }
+  .ds-token-meter__popup {
+    background: #1e1f22;
+    color: rgb(230, 232, 235);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .ds-token-meter__popup-title { color: rgba(230, 232, 235, 0.6); }
+  .ds-token-meter__popup-row { border-bottom-color: rgba(255, 255, 255, 0.05); }
+  .ds-token-meter__popup-row--total { border-top-color: rgba(255, 255, 255, 0.1); }
+  .ds-token-meter__popup-label { color: rgba(230, 232, 235, 0.75); }
 }

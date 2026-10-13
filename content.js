@@ -23,6 +23,7 @@
       ["FileTracker", "lib/file-tracker.js"],
       ["FileInterceptor", "lib/file-interceptor.js"],
       ["ContextSaver", "lib/context-saver.js"],
+      ["TokenMeter", "lib/token-meter.js"],
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
     ];
@@ -69,6 +70,9 @@
     }
     if (DS.SkillsPanel && !bar.querySelector("." + DS.SkillsPanel.BUTTON_CLASS)) {
       bar.appendChild(DS.SkillsPanel.createButton());
+    }
+    if (DS.TokenMeter && !bar.querySelector(".ds-token-meter")) {
+      bar.appendChild(DS.TokenMeter.create());
     }
     return true;
   }

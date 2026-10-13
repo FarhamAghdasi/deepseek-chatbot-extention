@@ -19,8 +19,9 @@
   position: fixed;
   right: 12px;
   bottom: 12px;
-  width: 340px;
-  max-height: 60vh;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  max-height: 70vh;
   display: flex;
   flex-direction: column;
   background: var(--ds-panel-bg);
@@ -222,20 +223,72 @@
   text-decoration: line-through;
 }
 
+/* Section divider inside the list (e.g. "Other tabs"). */
+.ds-apply-panel__section {
+  padding: 6px 12px 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ds-panel-muted);
+  border-top: 1px solid var(--ds-panel-sep);
+  margin-top: 4px;
+}
+
+/* Per-tab badge on remote rows. */
+.ds-apply-panel__tab {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(20, 184, 166, 0.15);
+  color: rgb(13, 148, 136);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Error bar (above the actions row) --- */
+.ds-apply-panel__errors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border-top: 1px solid rgba(245, 158, 11, 0.35);
+}
+.ds-apply-panel__errors-msg {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: rgb(180, 83, 9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-apply-panel__errors .ds-apply-panel__btn {
+  flex: 0 0 auto;
+}
+
 /* --- Actions bar --- */
 .ds-apply-panel__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 8px 10px;
   border-top: 1px solid var(--ds-panel-sep);
 }
 .ds-apply-panel__actions .ds-apply-panel__btn {
-  flex: 1;
+  flex: 1 1 calc(50% - 3px);
+  min-width: 0;
+  text-align: center;
 }
 
-/* Small "/commit" hint chip */
+/* Small "/commit" hint chip — full row underneath the buttons. */
 .ds-apply-panel__kbd-hint {
-  flex: 0 0 auto;
+  flex: 1 1 100%;
   font-size: 10.5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--ds-panel-muted);
@@ -244,7 +297,7 @@
   background: var(--ds-accent-bg);
   border: 1px solid rgba(59, 130, 246, 0.35);
   user-select: none;
-  align-self: center;
+  text-align: center;
 }
 
 /* --- Toast --- */
@@ -298,5 +351,12 @@
   .ds-apply-panel__toast--error {
     background: rgba(220, 38, 38, 0.95);
     color: #ffffff;
+  }
+  .ds-apply-panel__errors {
+    background: rgba(245, 158, 11, 0.18);
+    border-top-color: rgba(245, 158, 11, 0.45);
+  }
+  .ds-apply-panel__errors-msg {
+    color: rgb(251, 191, 36);
   }
 }
