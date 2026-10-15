@@ -235,6 +235,80 @@
   text-decoration: line-through;
 }
 
+.ds-apply-panel__row-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.ds-apply-panel__expander {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+  border: none;
+  background: transparent;
+  color: var(--ds-panel-muted);
+  cursor: pointer;
+  font-size: 11px;
+  border-radius: 4px;
+}
+.ds-apply-panel__expander:hover {
+  background: var(--ds-panel-hover);
+  color: var(--ds-panel-fg);
+}
+
+.ds-apply-panel__delete-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(220, 38, 38, 0.15);
+  color: rgb(185, 28, 28);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.ds-apply-panel__row--delete .ds-apply-panel__path {
+  color: rgb(185, 28, 28);
+}
+
+.ds-apply-panel__sublist {
+  padding: 0 12px 6px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ds-apply-panel__subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--ds-panel-hover);
+  font-size: 11px;
+}
+.ds-apply-panel__subrow--ignored {
+  opacity: 0.5;
+}
+.ds-apply-panel__subrow--ignored .ds-apply-panel__subrow-label {
+  text-decoration: line-through;
+}
+.ds-apply-panel__subrow-label {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ds-panel-muted);
+}
+.ds-apply-panel__subrow .ds-apply-panel__btn--ignore {
+  min-width: 54px;
+  font-size: 10.5px;
+  padding: 2px 8px;
+}
+
 /* Section divider inside the list (e.g. "Other tabs"). */
 .ds-apply-panel__section {
   padding: 6px 12px 4px;

@@ -125,12 +125,69 @@
   font-size: 12.5px;
 }
 .ds-token-meter__popup-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-weight: 600;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: rgba(15, 17, 20, 0.6);
   margin-bottom: 6px;
+}
+.ds-token-meter__popup-expand {
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ds-token-meter__popup-expand:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+.ds-token-meter__popup-expand:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Indented detail rows shown under a summary row when the popup is
+   expanded via the +/− toggle. */
+.ds-token-meter__popup-subrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 2px 16px;
+  margin-left: 8px;
+  border-left: 2px solid rgba(0, 0, 0, 0.06);
+  font-size: 11.5px;
+  color: rgba(15, 17, 20, 0.62);
+}
+.ds-token-meter__popup-subrow-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.ds-token-meter__popup-subrow-value {
+  flex: 0 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(15, 17, 20, 0.55);
+}
+.ds-token-meter__popup-subrow--more .ds-token-meter__popup-subrow-label {
+  font-style: italic;
+  color: rgba(15, 17, 20, 0.45);
 }
 .ds-token-meter__popup-row {
   display: flex;
@@ -225,4 +282,21 @@
   .ds-token-meter__popup-row { border-bottom-color: rgba(255, 255, 255, 0.05); }
   .ds-token-meter__popup-row--total { border-top-color: rgba(255, 255, 255, 0.1); }
   .ds-token-meter__popup-label { color: rgba(230, 232, 235, 0.75); }
+  .ds-token-meter__popup-expand {
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(230, 232, 235, 0.75);
+  }
+  .ds-token-meter__popup-expand:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ds-token-meter__popup-subrow {
+    border-left-color: rgba(255, 255, 255, 0.08);
+    color: rgba(230, 232, 235, 0.62);
+  }
+  .ds-token-meter__popup-subrow-value {
+    color: rgba(230, 232, 235, 0.55);
+  }
+  .ds-token-meter__popup-subrow--more .ds-token-meter__popup-subrow-label {
+    color: rgba(230, 232, 235, 0.45);
+  }
 }

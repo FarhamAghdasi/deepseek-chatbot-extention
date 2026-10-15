@@ -23,6 +23,7 @@
       ["FileTracker", "lib/file-tracker.js"],
       ["FileInterceptor", "lib/file-interceptor.js"],
       ["ContextSaver", "lib/context-saver.js"],
+      ["GitDiff", "lib/git-diff.js"],
       ["TokenMeter", "lib/token-meter.js"],
       ["QuestionCard", "lib/question-card.js"],
       ["TurnExporter", "lib/turn-exporter.js"],
@@ -168,7 +169,6 @@
       reloadSkills: () => DS.Skills && DS.Skills.reload(),
       commands: DS.Commands,
       palette: DS.CommandPalette,
-      snapshot: () => DS.WorkspaceSnapshot,
     };
   }
 

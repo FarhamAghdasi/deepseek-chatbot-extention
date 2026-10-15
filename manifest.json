@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DeepSeek Plan/Build Mode",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "description": "Plan/Build mode toggle, skills, /commands and always-on prompt rules for DeepSeek chat.",
   "permissions": ["storage"],
   "host_permissions": ["https://chat.deepseek.com/*"],
@@ -18,7 +18,7 @@
         "lib/core.js",
         "lib/patch-engine.js",
         "lib/workspace.js",
-        "lib/workspace-snapshot.js",
+        "lib/git-diff.js",
         "lib/skills.js",
         "lib/prompt.js",
         "lib/diff-renderer.js",
