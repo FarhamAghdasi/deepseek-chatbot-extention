@@ -43,6 +43,11 @@
   border-color: rgba(16, 185, 129, 0.45);
   color: rgb(5, 150, 105);
 }
+.ds-mode-toggle-button[data-mode="compact"] {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: rgb(180, 83, 9);
+}
 .ds-mode-toggle-button .ds-mode-dot {
   width: 8px;
   height: 8px;
@@ -257,6 +262,11 @@
   }
   .ds-mode-toggle-button[data-mode="off"] .ds-mode-dot {
     background: rgba(230, 232, 235, 0.35);
+  }
+  .ds-mode-toggle-button[data-mode="compact"] {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: rgb(251, 191, 36);
   }
   .ds-skills-toggle-button {
     color: rgb(230, 232, 235);
