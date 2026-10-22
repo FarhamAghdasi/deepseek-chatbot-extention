@@ -27,6 +27,12 @@
       ["TokenMeter", "lib/token-meter.js"],
       ["QuestionCard", "lib/question-card.js"],
       ["TurnExporter", "lib/turn-exporter.js"],
+      ["WorkspacePicker", "lib/workspace-picker.js"],
+      ["SidebarWorkspaces", "lib/sidebar-workspaces.js"],
+      ["ShellConfig", "lib/shell-config.js"],
+      ["ShellExecutor", "lib/shell-executor.js"],
+      ["ShellSettings", "lib/shell-settings.js"],
+      ["ShellCard", "lib/shell-card.js"],
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
     ];
@@ -77,6 +83,12 @@
     if (DS.TokenMeter && !bar.querySelector(".ds-token-meter")) {
       bar.appendChild(DS.TokenMeter.create());
     }
+    if (DS.WorkspacePicker && !bar.querySelector("." + DS.WorkspacePicker.BUTTON_CLASS)) {
+      bar.appendChild(DS.WorkspacePicker.createButton());
+    }
+    if (DS.ShellSettings && !bar.querySelector("." + DS.ShellSettings.BUTTON_CLASS)) {
+      bar.appendChild(DS.ShellSettings.createButton());
+    }
     return true;
   }
 
@@ -107,6 +119,7 @@
         if (DS.FileTracker) DS.FileTracker.scanAll();
         if (DS.TurnExporter) DS.TurnExporter.scan();
         if (DS.QuestionCard) DS.QuestionCard.processAll();
+        if (DS.ShellCard) DS.ShellCard.processAll();
         if (DS.ApplyPanel) DS.ApplyPanel.refresh(false);
       }, 300);
     });
@@ -117,6 +130,7 @@
     if (DS.FileTracker) DS.FileTracker.scanAll();
     if (DS.TurnExporter) DS.TurnExporter.scan();
     if (DS.QuestionCard) DS.QuestionCard.processAll();
+    if (DS.ShellCard) DS.ShellCard.processAll();
     if (DS.ApplyPanel) DS.ApplyPanel.refresh();
   }
 
@@ -140,8 +154,18 @@
 
     if (DS.Skills) await DS.Skills.loadAll();
     state.sentChats = Storage.loadSentChats();
+    // Defensive: a stale core.js (browser cache, partial patch) would leave
+    // these helpers undefined and kill boot. Fall back to empty maps so the
+    // extension keeps working; rules will simply be re-sent each turn.
+    state.sentRules =
+      typeof Storage.loadSentRules === "function" ? Storage.loadSentRules() : {};
+    state.sentModes =
+      typeof Storage.loadSentModes === "function" ? Storage.loadSentModes() : {};
+    state.sentShells =
+      typeof Storage.loadSentShells === "function" ? Storage.loadSentShells() : {};
 
     if (DS.FileInterceptor) DS.FileInterceptor.init();
+    if (DS.SidebarWorkspaces) DS.SidebarWorkspaces.start();
     installPaletteShortcut();
 
     if (window.DSWorkspace && DS.ApplyPanel) {

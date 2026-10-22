@@ -1,0 +1,48 @@
+/**
+ * Shared design tokens for the DS-Mode UI. Loaded before every other
+ * ds-* stylesheet so its variables are available everywhere. Individual
+ * stylesheets still have their own hard-coded fallback colors (so nothing
+ * breaks if this file fails to load), but ds-shell.css and
+ * ds-workspace-picker.css now read from these tokens for anything new.
+ */
+:root {
+  --ds-accent: 37, 99, 235;       /* blue-600 */
+  --ds-accent-soft: 59, 130, 246; /* blue-500 */
+  --ds-ok: 5, 150, 105;           /* emerald-600 */
+  --ds-warn: 180, 83, 9;          /* amber-700 */
+  --ds-danger: 185, 28, 28;       /* red-700 */
+
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-radius-pill: 999px;
+
+  --ds-shadow-pop: 0 10px 32px rgba(15, 17, 20, 0.14), 0 2px 8px rgba(15, 17, 20, 0.06);
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-ease-fast: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* Entrance animation for floating panels (workspace picker, shell
+   settings, command palette). Panels toggle `data-ds-anim="in"` on mount
+   via a shared helper so this only needs writing once. */
+@keyframes ds-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+[data-ds-anim="in"] {
+  animation: ds-pop-in 0.16s var(--ds-ease) both;
+}
+
+/* Reduced-motion users get the end state immediately, no animation. */
+@media (prefers-reduced-motion: reduce) {
+  [data-ds-anim="in"] {
+    animation: none;
+  }
+}

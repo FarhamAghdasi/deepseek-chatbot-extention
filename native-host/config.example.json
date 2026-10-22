@@ -1,0 +1,14 @@
+{
+  "allowedRoots": ["/home/you/projects", "/home/you/workspace"],
+  "denylist": [
+    "rm -rf /",
+    "sudo ",
+    "shutdown ",
+    "reboot ",
+    "mkfs.",
+    "dd if=",
+    "chmod -R 777 /"
+  ],
+  "defaultTimeoutMs": 60000,
+  "maxOutputBytes": 262144
+}

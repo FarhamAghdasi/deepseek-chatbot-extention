@@ -1,0 +1,7 @@
+{
+  "name": "com.ds_mode.shell",
+  "description": "DS-Mode shell executor",
+  "path": "__REPLACE_WITH_ABSOLUTE_PATH_TO_host.js__",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://__REPLACE_WITH_EXTENSION_ID__/"]
+}

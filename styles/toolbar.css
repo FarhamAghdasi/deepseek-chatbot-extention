@@ -20,6 +20,8 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   transform: translateZ(0);
   contain: layout style;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .ds-mode-toggle-button:hover {
   background: rgba(0, 0, 0, 0.05);
@@ -76,6 +78,8 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   user-select: none;
   contain: layout style;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .ds-token-meter__bar {
   display: inline-block;
@@ -237,6 +241,8 @@
   user-select: none;
   transition: background 0.15s ease, border-color 0.15s ease;
   contain: layout style;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .ds-skills-toggle-button:hover {
   background: rgba(0, 0, 0, 0.05);

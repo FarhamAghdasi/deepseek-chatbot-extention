@@ -1,22 +1,40 @@
 {
   "manifest_version": 3,
   "name": "DeepSeek Plan/Build Mode",
-  "version": "1.6.0",
+  "version": "1.7.1",
   "description": "Plan/Build mode toggle, skills, /commands and always-on prompt rules for DeepSeek chat.",
-  "permissions": ["storage"],
-  "host_permissions": ["https://chat.deepseek.com/*"],
+  "permissions": [
+    "storage",
+    "nativeMessaging",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://chat.deepseek.com/*"
+  ],
   "web_accessible_resources": [
     {
-      "resources": ["skills/*", "skills/**/*"],
-      "matches": ["https://chat.deepseek.com/*"]
+      "resources": [
+        "skills/*",
+        "skills/**/*",
+        "styles/*.css"
+      ],
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ]
     }
   ],
   "content_scripts": [
     {
-      "matches": ["https://chat.deepseek.com/*"],
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ],
       "js": [
         "lib/core.js",
         "lib/patch-engine.js",
+        "lib/workspace-registry.js",
         "lib/workspace.js",
         "lib/git-diff.js",
         "lib/skills.js",
@@ -31,11 +49,18 @@
         "lib/apply-panel.js",
         "lib/mode-button.js",
         "lib/skills-panel.js",
+        "lib/workspace-picker.js",
+        "lib/sidebar-workspaces.js",
+        "lib/shell-config.js",
+        "lib/shell-executor.js",
+        "lib/shell-settings.js",
+        "lib/shell-card.js",
         "lib/commands.js",
         "lib/composer-commands.js",
         "content.js"
       ],
       "css": [
+        "styles/theme.css",
         "styles/toolbar.css",
         "styles/skills-panel.css",
         "styles/diff-viewer.css",
@@ -43,7 +68,10 @@
         "styles/command-palette.css",
         "styles/composer-banner.css",
         "styles/turn-exporter.css",
-        "styles/question-card.css"
+        "styles/question-card.css",
+        "styles/shell.css",
+        "styles/workspace-picker.css",
+        "styles/sidebar-workspaces.css"
       ],
       "run_at": "document_idle",
       "all_frames": false

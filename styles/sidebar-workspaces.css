@@ -1,0 +1,151 @@
+/* Injected "Workspaces" section above the date groups in the sidebar.
+   Uses DeepSeek's design-system CSS variables when they exist and falls
+   back to fixed colors otherwise, so it tracks the page theme. */
+
+/* The section is prepended inside the sidebar's scroll container, right
+   under the list-control button that sits above it. The top margin plus a
+   faint divider keeps the Workspaces header from crowding that control. */
+.ds-sidebar-ws-section {
+  margin: 10px 0 8px 0;
+  padding: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 6px;
+}
+
+.ds-sidebar-ws-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--dsw-alias-text-secondary, rgba(15, 17, 20, 0.45));
+}
+
+.ds-sidebar-ws-manage {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ds-sidebar-ws-manage:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.ds-sidebar-ws-group {
+  margin: 0 0 2px 0;
+}
+
+.ds-sidebar-ws-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-text-primary, rgb(15, 17, 20));
+  user-select: none;
+}
+
+.ds-sidebar-ws-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-sidebar-ws-toggle {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-text-secondary, rgba(15, 17, 20, 0.5));
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ds-sidebar-ws-toggle:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.ds-sidebar-ws-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-sidebar-ws-group--collapsed .ds-sidebar-ws-list {
+  display: none;
+}
+
+.ds-sidebar-ws-item {
+  display: block;
+  margin: 0 6px;
+  padding: 6px 8px 6px 24px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--dsw-alias-text-primary, rgba(15, 17, 20, 0.85));
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.ds-sidebar-ws-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.ds-sidebar-ws-item--active {
+  background: rgba(59, 130, 246, 0.12);
+  color: rgb(37, 99, 235);
+  font-weight: 500;
+}
+
+.ds-sidebar-ws-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ds-sidebar-ws-section {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+  .ds-sidebar-ws-section-title {
+    color: var(--dsw-alias-text-secondary, rgba(230, 232, 235, 0.5));
+  }
+  .ds-sidebar-ws-header {
+    color: var(--dsw-alias-text-primary, rgb(230, 232, 235));
+  }
+  .ds-sidebar-ws-toggle {
+    color: var(--dsw-alias-text-secondary, rgba(230, 232, 235, 0.55));
+  }
+  .ds-sidebar-ws-manage:hover,
+  .ds-sidebar-ws-toggle:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ds-sidebar-ws-item {
+    color: var(--dsw-alias-text-primary, rgba(230, 232, 235, 0.85));
+  }
+  .ds-sidebar-ws-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ds-sidebar-ws-item--active {
+    background: rgba(59, 130, 246, 0.25);
+    color: rgb(147, 197, 253);
+  }
+}
