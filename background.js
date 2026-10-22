@@ -51,6 +51,45 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.type === "ds-notify") {
+    try {
+      const tabId = sender && sender.tab ? sender.tab.id : 0;
+      const id = "ds-" + (tabId || 0) + "-" + Date.now();
+      chrome.notifications.create(
+        id,
+        {
+          type: "basic",
+          iconUrl: chrome.runtime.getURL("icon/icon128.png"),
+          title: "DeepSeek \u2014 " + (msg.title || "Notification"),
+          message: msg.body || "",
+          priority: typeof msg.priority === "number" ? msg.priority : 0,
+        },
+        () => {
+          const err = chrome.runtime.lastError;
+          if (err) {
+            console.error(
+              "[DS-Notify] chrome.notifications.create failed:",
+              err.message
+            );
+            sendResponse({
+              ok: false,
+              id,
+              error: err.message || "Notification create failed.",
+            });
+          } else {
+            sendResponse({ ok: true, id });
+          }
+        }
+      );
+    } catch (err) {
+      sendResponse({
+        ok: false,
+        error: String(err && err.message ? err.message : err),
+      });
+    }
+    return true;
+  }
+
   if (msg.type !== "ds-native") return;
   try {
     chrome.runtime.sendNativeMessage(HOST_NAME, msg.payload, (reply) => {

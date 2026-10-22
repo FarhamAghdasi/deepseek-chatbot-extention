@@ -35,6 +35,8 @@
       ["ShellCard", "lib/shell-card.js"],
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
+      ["Notifications", "lib/notifications.js"],
+      ["ChatStateWatcher", "lib/chat-state-watcher.js"],
     ];
     const missing = required.filter(([k]) => !DS[k]);
     if (missing.length > 0) {
@@ -166,6 +168,8 @@
 
     if (DS.FileInterceptor) DS.FileInterceptor.init();
     if (DS.SidebarWorkspaces) DS.SidebarWorkspaces.start();
+    if (DS.Notifications) DS.Notifications.init();
+    if (DS.ChatStateWatcher) DS.ChatStateWatcher.start();
     installPaletteShortcut();
 
     if (window.DSWorkspace && DS.ApplyPanel) {

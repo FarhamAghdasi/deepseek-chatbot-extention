@@ -6,7 +6,8 @@
   "permissions": [
     "storage",
     "nativeMessaging",
-    "scripting"
+    "scripting",
+    "notifications"
   ],
   "background": {
     "service_worker": "background.js"
@@ -33,6 +34,8 @@
       ],
       "js": [
         "lib/core.js",
+        "lib/notifications.js",
+        "lib/chat-state-watcher.js",
         "lib/patch-engine.js",
         "lib/workspace-registry.js",
         "lib/workspace.js",
