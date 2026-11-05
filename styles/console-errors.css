@@ -1,0 +1,140 @@
+.ds-console-errors-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  min-height: 30px;
+  margin-left: 0 !important;
+  padding: 0 9px;
+  border: 1px solid rgba(148, 163, 184, .34);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .45);
+  color: var(--ds-glass-ink, #172033);
+  font: 500 11.5px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ds-console-errors-button[hidden] { display: none !important; }
+.ds-console-errors-button:hover { background: rgba(239, 68, 68, .08); border-color: rgba(239, 68, 68, .32); }
+.ds-console-errors-button[data-has-errors="true"] { color: #dc2626; border-color: rgba(220, 38, 38, .35); }
+.ds-console-errors-button__icon { font-size: 16px; line-height: 1; }
+.ds-console-errors-button__count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+.ds-console-errors-button__count[hidden] { display: none !important; }
+
+.ds-console-errors-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  background: rgba(7, 12, 24, .56);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.ds-console-errors-overlay.is-visible { opacity: 1; }
+.ds-console-errors-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--ds-glass-ink, #172033);
+  background: var(--ds-glass-fill-strong, #fff);
+  border: 1px solid var(--ds-glass-line, rgba(148, 163, 184, .28));
+  box-shadow: 0 24px 80px rgba(0,0,0,.32);
+  font-family: system-ui, -apple-system, sans-serif;
+  transform: translateY(12px) scale(.99);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+}
+.ds-console-errors-overlay.is-visible .ds-console-errors-panel { transform: none; }
+.ds-console-errors__header {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 28px;
+  border-bottom: 1px solid rgba(148, 163, 184, .22);
+  background: linear-gradient(120deg, rgba(239,68,68,.08), rgba(99,102,241,.06));
+}
+.ds-console-errors__title-wrap { min-width: 0; }
+.ds-console-errors__title-wrap h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.ds-console-errors__title-wrap p { margin: 5px 0 0; color: var(--ds-glass-muted, #667085); font-size: 12px; }
+.ds-console-errors__actions { display: flex; align-items: center; gap: 8px; }
+.ds-console-errors__action,
+.ds-console-errors__copy {
+  padding: 7px 11px;
+  border: 1px solid rgba(148, 163, 184, .3);
+  border-radius: 8px;
+  background: rgba(148, 163, 184, .08);
+  color: inherit;
+  font: 600 11.5px system-ui, sans-serif;
+  cursor: pointer;
+}
+.ds-console-errors__action:hover,
+.ds-console-errors__copy:hover { background: rgba(148, 163, 184, .16); }
+.ds-console-errors__action--primary { color: #fff; background: #4f46e5; border-color: #4f46e5; }
+.ds-console-errors__action--primary:hover { background: #4338ca; }
+.ds-console-errors__close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(148, 163, 184, .3);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ds-console-errors__summary { display: flex; flex: 0 0 auto; padding: 12px 28px; color: var(--ds-glass-muted, #667085); font-size: 12px; border-bottom: 1px solid rgba(148, 163, 184, .16); }
+.ds-console-errors__list { min-height: 0; flex: 1; overflow: auto; padding: 18px 28px 28px; overscroll-behavior: contain; }
+.ds-console-errors__empty { display: grid; place-items: center; min-height: 240px; color: var(--ds-glass-muted, #667085); font-size: 13px; }
+.ds-console-errors__entry { margin: 0 auto 12px; max-width: 1500px; overflow: hidden; border: 1px solid rgba(220, 38, 38, .24); border-radius: 12px; background: rgba(220, 38, 38, .035); animation: ds-console-entry-in 180ms ease both; }
+.ds-console-errors__entry-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; border-bottom: 1px solid rgba(148,163,184,.16); }
+.ds-console-errors__meta { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--ds-glass-muted, #667085); }
+.ds-console-errors__type { color: #dc2626; font-weight: 700; }
+.ds-console-errors__message { margin: 0; padding: 14px; max-height: 42vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ds-glass-ink, #172033); font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@keyframes ds-console-entry-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .ds-console-errors__header { align-items: flex-start; flex-direction: column; padding: 16px; }
+  .ds-console-errors__actions { width: 100%; }
+  .ds-console-errors__list { padding: 12px; }
+  .ds-console-errors__summary { padding: 10px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-console-errors-overlay, .ds-console-errors-panel, .ds-console-errors__entry { transition: none !important; animation: none !important; }
+}
+
+/* Browser layout warnings (for example ResizeObserver loop notices) are
+   retained in diagnostics but visually separated from actual exceptions. */
+.ds-console-errors__entry[data-severity="warning"] {
+  border-color: rgba(217, 119, 6, .28);
+  background: rgba(245, 158, 11, .055);
+}
+.ds-console-errors__entry[data-severity="warning"] .ds-console-errors__type { color: #b45309; }
+
+.ds-console-errors-button[data-has-warnings="true"]:not([data-has-errors="true"]) {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, .3);
+}

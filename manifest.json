@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DeepSeek Plan/Build Mode",
-  "version": "1.7.1",
-  "description": "Plan/Build mode toggle, skills, /commands and always-on prompt rules for DeepSeek chat.",
+  "version": "1.8.4",
+  "description": "Glass UI, per-chat controls, validated per-patch diffs, console diagnostics, responsive workspaces, and response notifications for DeepSeek.",
   "permissions": [
     "storage",
     "nativeMessaging",
@@ -20,7 +20,8 @@
       "resources": [
         "skills/*",
         "skills/**/*",
-        "styles/*.css"
+        "styles/*.css",
+        "lib/console-page-hook.js"
       ],
       "matches": [
         "https://chat.deepseek.com/*"
@@ -34,6 +35,7 @@
       ],
       "js": [
         "lib/core.js",
+        "lib/console-monitor.js",
         "lib/notifications.js",
         "lib/chat-state-watcher.js",
         "lib/patch-engine.js",
@@ -51,6 +53,7 @@
         "lib/question-card.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
+        "lib/chat-toggle.js",
         "lib/skills-panel.js",
         "lib/workspace-picker.js",
         "lib/sidebar-workspaces.js",
@@ -74,7 +77,9 @@
         "styles/question-card.css",
         "styles/shell.css",
         "styles/workspace-picker.css",
-        "styles/sidebar-workspaces.css"
+        "styles/sidebar-workspaces.css",
+        "styles/glass-ui.css",
+        "styles/console-errors.css"
       ],
       "run_at": "document_idle",
       "all_frames": false

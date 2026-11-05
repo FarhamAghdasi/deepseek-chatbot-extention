@@ -15,6 +15,7 @@
   (function assertModules() {
     const required = [
       ["ModeButton", "lib/mode-button.js"],
+      ["ChatToggle", "lib/chat-toggle.js"],
       ["SkillsPanel", "lib/skills-panel.js"],
       ["Commands", "lib/commands.js"],
       ["CommandPalette", "lib/commands.js"],
@@ -36,6 +37,7 @@
       ["Skills", "lib/skills.js"],
       ["Prompt", "lib/prompt.js"],
       ["Notifications", "lib/notifications.js"],
+      ["ConsoleMonitor", "lib/console-monitor.js"],
       ["ChatStateWatcher", "lib/chat-state-watcher.js"],
     ];
     const missing = required.filter(([k]) => !DS[k]);
@@ -70,11 +72,44 @@
     return null;
   }
 
+  function isChatEnabled() {
+    return !(utils.isChatDisabled && utils.isChatDisabled());
+  }
+
+  let lastObservedChatId = utils.getChatId();
+  function reconcileChatIdentity() {
+    const nextChatId = utils.getChatId();
+    if (nextChatId === lastObservedChatId) return;
+    const previousChatId = lastObservedChatId;
+    lastObservedChatId = nextChatId;
+    if (utils.migratePausedChat) {
+      utils.migratePausedChat(previousChatId, nextChatId);
+    }
+  }
+
   function mountButtons() {
+    reconcileChatIdentity();
     removeLegacyCommandButton();
 
     const bar = findToggleBar();
     if (!bar) return false;
+
+    if (DS.ChatToggle && !bar.querySelector("." + DS.ChatToggle.BUTTON_CLASS)) {
+      bar.appendChild(DS.ChatToggle.createButton());
+    }
+    if (DS.ConsoleMonitor && !bar.querySelector("." + DS.ConsoleMonitor.BUTTON_CLASS)) {
+      bar.appendChild(DS.ConsoleMonitor.createButton());
+    }
+
+    // Keep only the pause/resume control in a disabled chat. That leaves an
+    // obvious way back in, while all other extension controls disappear.
+    if (!isChatEnabled()) {
+      bar.querySelectorAll(
+        ".ds-mode-toggle-button, .ds-skills-toggle-button, .ds-token-meter, " +
+        ".ds-workspace-toggle-button, .ds-shell-toggle-button"
+      ).forEach((el) => el.remove());
+      return true;
+    }
 
     if (DS.ModeButton && !bar.querySelector("." + DS.ModeButton.BUTTON_CLASS)) {
       bar.appendChild(DS.ModeButton.create());
@@ -109,6 +144,49 @@
     );
   }
 
+  function processPageFeatures() {
+    const enabled = isChatEnabled();
+    document.documentElement.dataset.dsExtensionPaused = enabled ? "0" : "1";
+    if (!enabled) {
+      // Restore native code blocks and close stateful extension popups so this
+      // chat behaves like the unmodified DeepSeek page while paused.
+      document.querySelectorAll(".ds-diff-preview-overlay").forEach((overlay) => {
+        if (typeof overlay.__dsClosePreview === "function") overlay.__dsClosePreview();
+        else overlay.remove();
+      });
+      document.querySelectorAll("div.md-code-block").forEach((block) => {
+        const view = block.querySelector(".ds-diff-view");
+        if (view) view.remove();
+        delete block.dataset.dsDiffSig;
+      });
+      document.querySelectorAll("div.md-code-block pre").forEach((pre) => {
+        pre.style.display = "";
+      });
+      document.querySelectorAll('[data-ds-file-marker-done="1"]').forEach((marker) => {
+        marker.style.display = "";
+        delete marker.dataset.dsFileMarkerDone;
+      });
+      if (DS.ApplyPanel && DS.ApplyPanel.el) DS.ApplyPanel.el.style.display = "none";
+      if (DS.SkillsPanel && typeof DS.SkillsPanel.close === "function") DS.SkillsPanel.close();
+      if (DS.CommandPalette && typeof DS.CommandPalette.close === "function") DS.CommandPalette.close();
+      if (DS.WorkspacePicker && typeof DS.WorkspacePicker.close === "function") DS.WorkspacePicker.close();
+      if (DS.ShellSettings && typeof DS.ShellSettings.close === "function") DS.ShellSettings.close();
+      if (DS.SidebarWorkspaces && typeof DS.SidebarWorkspaces.setEnabled === "function") DS.SidebarWorkspaces.setEnabled(false);
+      if (typeof DS.closeComposerAutocomplete === "function") DS.closeComposerAutocomplete();
+      return;
+    }
+    if (DS.SidebarWorkspaces && typeof DS.SidebarWorkspaces.setEnabled === "function") DS.SidebarWorkspaces.setEnabled(true);
+    if (DS.ApplyPanel && DS.ApplyPanel.el) DS.ApplyPanel.el.style.display = "";
+    if (DS.DiffRenderer) DS.DiffRenderer.processAll();
+    if (DS.FileTracker) DS.FileTracker.scanAll();
+    if (DS.TurnExporter) DS.TurnExporter.scan();
+    if (DS.QuestionCard) DS.QuestionCard.processAll();
+    if (DS.ShellCard) DS.ShellCard.processAll();
+    // Let the panel's own signature check skip no-op renders. Forcing a full
+    // render here creates DOM mutations that feed back into this observer.
+    if (DS.ApplyPanel) DS.ApplyPanel.refresh(false);
+  }
+
   function startObserver() {
     let pending = false;
     const observer = new MutationObserver(() => {
@@ -117,23 +195,21 @@
       pending = true;
       setTimeout(() => {
         pending = false;
-        if (DS.DiffRenderer) DS.DiffRenderer.processAll();
-        if (DS.FileTracker) DS.FileTracker.scanAll();
-        if (DS.TurnExporter) DS.TurnExporter.scan();
-        if (DS.QuestionCard) DS.QuestionCard.processAll();
-        if (DS.ShellCard) DS.ShellCard.processAll();
-        if (DS.ApplyPanel) DS.ApplyPanel.refresh(false);
+        processPageFeatures();
       }, 300);
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    window.addEventListener("ds-extension-toggle", (event) => {
+      const chatId = event && event.detail && event.detail.chatId;
+      if (chatId && String(chatId) !== String(utils.getChatId())) return;
+      mountButtons();
+      processPageFeatures();
+      if (DS.ChatToggle) DS.ChatToggle.renderButton();
+    });
+
     mountButtons();
-    if (DS.DiffRenderer) DS.DiffRenderer.processAll();
-    if (DS.FileTracker) DS.FileTracker.scanAll();
-    if (DS.TurnExporter) DS.TurnExporter.scan();
-    if (DS.QuestionCard) DS.QuestionCard.processAll();
-    if (DS.ShellCard) DS.ShellCard.processAll();
-    if (DS.ApplyPanel) DS.ApplyPanel.refresh();
+    processPageFeatures();
   }
 
   function applySavedState() {
@@ -143,6 +219,9 @@
     if (Array.isArray(saved.pinnedSkills)) {
       state.pinnedSkills = new Set(saved.pinnedSkills);
       for (const n of saved.pinnedSkills) state.activeSkills.add(n);
+    }
+    if (Array.isArray(saved.disabledChats)) {
+      state.disabledChats = new Set(saved.disabledChats.map(String));
     }
   }
 
@@ -154,7 +233,7 @@
   async function boot() {
     applySavedState();
 
-    if (DS.Skills) await DS.Skills.loadAll();
+    if (DS.Skills) await DS.Skills.ensureLoaded();
     state.sentChats = Storage.loadSentChats();
     // Defensive: a stale core.js (browser cache, partial patch) would leave
     // these helpers undefined and kill boot. Fall back to empty maps so the
@@ -165,6 +244,8 @@
       typeof Storage.loadSentModes === "function" ? Storage.loadSentModes() : {};
     state.sentShells =
       typeof Storage.loadSentShells === "function" ? Storage.loadSentShells() : {};
+    state.sentWorkspaces =
+      typeof Storage.loadSentWorkspaces === "function" ? Storage.loadSentWorkspaces() : {};
 
     if (DS.FileInterceptor) DS.FileInterceptor.init();
     if (DS.SidebarWorkspaces) DS.SidebarWorkspaces.start();

@@ -1,4 +1,6 @@
-# DeepSeek Plan/Build Mode
+# DeepSeek Plan/Build Mode — v1.8.3
+
+This build adds a copyable in-page console diagnostics panel, full-screen per-file diff previews, improved multi-line question answers, stricter one-block-per-file output guidance, and icon-first responsive controls.
 
 A Chrome extension (Manifest V3) that turns the DeepSeek chat page into a
 structured coding workspace. It adds a Plan/Build mode toggle, a skills
@@ -17,9 +19,24 @@ chat exporter that can save whole conversations or single exchanges.
 - **Slash commands** typed directly into the DeepSeek composer. The message
   is intercepted and never sent to the model. Includes `/help`, `/commit`,
   `/apply`, `/save`, `/turns`, `/snapshot`, `/skill`, and `/skills`.
-- **Diff viewer.** Any code block containing a `<<<<<<< FIND ... >>>>>>> REPLACE`
-  block is replaced with a side-by-side diff with copy buttons and
-  `+added −removed` line counts.
+- **Glass UI.** Injected panels and controls use a glassmorphism visual system
+  with light/dark variants, fade/slide transitions, and responsive layouts.
+- **Console diagnostics.** The toolbar captures page errors, unhandled promise
+  rejections, `console.error` entries, and failed resource URLs. ResizeObserver
+  loop notices are retained as visually distinct layout warnings rather than
+  being presented as confirmed fatal exceptions. Copy one entry or all entries.
+- **Full-screen file diff preview.** Clicking a Diffs row opens every patch for
+  that `(turn, path)` group in one side-by-side preview, including groups marked
+  `×N`; each side and the combined patch set can be copied.
+- **Responsive toolbar.** Extension, mode, skills, token usage, workspace, shell,
+  and diagnostics controls collapse to labeled icons when space is constrained.
+- **Per-chat pause.** Use the `Extension On/Off` toolbar switch or `/extension off`
+  to send normal messages without prompt injection or injected UI in that chat;
+  `/extension on` resumes the tools. The global mode and pinned skills are kept.
+- **Diff viewer.** A code block may contain multiple `<<<<<<< FIND ... >>>>>>> REPLACE`
+  patches. Each patch is shown in a single grouped viewer with copy buttons and
+  aggregate `+added −removed` counts; the toolbar switches between **Diff** and
+  the original **Code** text.
 - **Floating Diffs panel.** Collects every diff grouped by turn and file
   path, and applies them to the attached workspace folder using a
   multi-strategy patch engine (exact match, EOL-normalized, trailing
@@ -102,6 +119,7 @@ handled locally and never reach DeepSeek.
 | `/skill on\|off <name>` | Explicitly enable or disable a skill. |
 | `/skill reload` | Reload all skills from disk. |
 | `/skills` | List every skill and its current state. |
+| `/extension on\|off\|toggle` (`/ext`) | Pause or resume the extension in this chat only. |
 | `/plan`, `/build`, `/off` | Switch the active mode. |
 
 The command palette is also reachable with `Ctrl+Shift+K`.
@@ -110,8 +128,12 @@ The command palette is also reachable with `Ctrl+Shift+K`.
 
 The floating panel at the bottom right collects every find/replace block
 found in the conversation and groups them by `(turn, path)`. Each row
-shows the file path, a line-count summary, and an Apply button.
+shows the file path, a line-count summary, and an Apply button. Click the row or
+its file details to open a full-screen preview containing all changes for that
+file in the group; a `×N` group is previewed as one combined view.
 
+- Applied patches are recorded in a per-chat persistent ledger so they do not
+  reappear as pending after a refresh.
 - **Ignore / Unignore** per row, or **Ignore All** to forget every
   current diff and wait for new ones.
 - **New files.** A code block tagged `[FILE: path]` that has no
@@ -126,6 +148,10 @@ shows the file path, a line-count summary, and an Apply button.
   **Send to chat** (builds a correction prompt with the failing FIND
   block and the file's current content) and **Clear**. An **Auto**
   checkbox sends the correction automatically after a short debounce.
+- **Same-file output.** Build prompts require one `[FILE: path]` marker and one
+  fenced code block per file, with all of that file’s `FIND/REPLACE` changes
+  combined into the same block. Duplicate diffs and duplicate final code are
+  explicitly discouraged.
 - **Cross-tab.** Groups from other open DeepSeek tabs appear under
   "Other tabs" with a per-tab badge. Apply dispatches a request to the
   owning tab; Apply All fans out to every pending local and remote group.

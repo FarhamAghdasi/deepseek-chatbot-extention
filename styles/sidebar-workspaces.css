@@ -25,6 +25,22 @@
   color: var(--dsw-alias-text-secondary, rgba(15, 17, 20, 0.45));
 }
 
+.ds-sidebar-ws-section-toggle {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ds-sidebar-ws-section-toggle:hover { background: rgba(0, 0, 0, 0.06); }
+.ds-sidebar-ws-section--collapsed .ds-sidebar-ws-group { display: none; }
+
 .ds-sidebar-ws-manage {
   flex: 0 0 auto;
   width: 18px;

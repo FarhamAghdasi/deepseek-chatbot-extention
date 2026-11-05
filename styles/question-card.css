@@ -154,6 +154,16 @@
   flex: 1 1 140px;
   box-sizing: border-box;
 }
+.ds-qcard__other {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 100%;
+  min-height: 54px;
+  resize: vertical;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
 .ds-qcard__text {
   width: 100%;
   resize: vertical;

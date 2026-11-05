@@ -40,9 +40,44 @@
 
 .ds-apply-panel--collapsed .ds-apply-panel__filters,
 .ds-apply-panel--collapsed .ds-apply-panel__list,
+.ds-apply-panel--collapsed .ds-apply-panel__validation,
 .ds-apply-panel--collapsed .ds-apply-panel__errors,
-.ds-apply-panel--collapsed .ds-apply-panel__actions {
+.ds-apply-panel--collapsed .ds-apply-panel__actions,
+.ds-apply-panel--collapsed .ds-apply-panel__toast,
+.ds-apply-panel--collapsed .ds-apply-panel__header-left,
+.ds-apply-panel--collapsed .ds-apply-panel__header > .ds-apply-panel__btn {
   display: none !important;
+}
+
+/* The closed panel becomes a small floating bubble and cannot intercept clicks
+   outside its circular header target. */
+.ds-apply-panel--collapsed {
+  width: 46px !important;
+  min-width: 46px !important;
+  height: 46px !important;
+  max-height: 46px !important;
+  border-radius: 50% !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+.ds-apply-panel--collapsed .ds-apply-panel__header {
+  width: 46px;
+  height: 46px;
+  box-sizing: border-box;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto !important;
+  background: var(--ds-accent-bg);
+}
+.ds-apply-panel--collapsed .ds-apply-panel__toggle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+  pointer-events: auto !important;
 }
 
 /* Header ---------------------------------------------------------------- */
@@ -137,6 +172,31 @@
   min-width: 58px;
   font-size: 11px;
   color: var(--ds-panel-muted);
+}
+
+/* Patch applicability checker ------------------------------------------ */
+.ds-apply-panel__validation {
+  display: block;
+  padding: 7px 10px;
+  border-top: 1px solid rgba(245, 158, 11, .3);
+  background: rgba(245, 158, 11, .1);
+  color: rgb(180, 83, 9);
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ds-apply-panel__validation[hidden] { display: none !important; }
+.ds-apply-panel__validation-warning {
+  flex: 0 0 auto;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: rgba(245, 158, 11, .13);
+  color: rgb(180, 83, 9);
+  font: 600 10px/1.25 system-ui, sans-serif;
 }
 
 /* Filters --------------------------------------------------------------- */
@@ -478,3 +538,7 @@
     color: rgb(251, 191, 36);
   }
 }
+/* File-row details are preview targets; action buttons remain independent. */
+.ds-apply-panel__info--preview { cursor: zoom-in; border-radius: 7px; outline-offset: 2px; }
+.ds-apply-panel__info--preview:hover { opacity: .92; }
+.ds-apply-panel__info--preview:focus-visible { outline: 2px solid rgba(99, 102, 241, .55); }
