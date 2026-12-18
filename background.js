@@ -8,29 +8,6 @@ const HOST_NAME = "com.ds_mode.shell";
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
 
-  // Install the diagnostics hook in the page's MAIN world. This avoids
-  // website CSP restrictions and lets it observe console calls made by the
-  // page rather than only calls made in the content script's isolated world.
-  if (msg.type === "ds-install-console-hook") {
-    if (!sender || !sender.tab || sender.tab.id == null) {
-      sendResponse({ ok: false, error: "No sender tab." });
-      return;
-    }
-    if (!chrome.scripting || typeof chrome.scripting.executeScript !== "function") {
-      sendResponse({ ok: false, error: "chrome.scripting unavailable." });
-      return;
-    }
-    chrome.scripting.executeScript({
-      target: { tabId: sender.tab.id },
-      world: "MAIN",
-      files: ["lib/console-page-hook.js"],
-    }).then(
-      () => sendResponse({ ok: true }),
-      (err) => sendResponse({ ok: false, error: String(err && err.message ? err.message : err) })
-    );
-    return true;
-  }
-
   // Browser-level CSS injection. Called by UI modules (e.g. the workspace
   // picker) to guarantee their stylesheet is applied even when the manifest
   // content_scripts CSS is missing or the host page's CSP blocks <style>

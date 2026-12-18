@@ -1,6 +1,6 @@
-# DeepSeek Plan/Build Mode — v1.8.3
+# DeepSeek Plan/Build Mode — v1.9.0
 
-This build adds a copyable in-page console diagnostics panel, full-screen per-file diff previews, improved multi-line question answers, stricter one-block-per-file output guidance, and icon-first responsive controls.
+This release rebuilds the extension appearance system, moves active-chat attachment accounting into the conversation header, adds an optional-workspace full-screen center, improves diff path recovery and shell parsing, and limits diagnostics to extension-owned errors.
 
 A Chrome extension (Manifest V3) that turns the DeepSeek chat page into a
 structured coding workspace. It adds a Plan/Build mode toggle, a skills
@@ -19,17 +19,18 @@ chat exporter that can save whole conversations or single exchanges.
 - **Slash commands** typed directly into the DeepSeek composer. The message
   is intercepted and never sent to the model. Includes `/help`, `/commit`,
   `/apply`, `/save`, `/turns`, `/snapshot`, `/skill`, and `/skills`.
-- **Glass UI.** Injected panels and controls use a glassmorphism visual system
-  with light/dark variants, fade/slide transitions, and responsive layouts.
-- **Console diagnostics.** The toolbar captures page errors, unhandled promise
-  rejections, `console.error` entries, and failed resource URLs. ResizeObserver
-  loop notices are retained as visually distinct layout warnings rather than
-  being presented as confirmed fatal exceptions. Copy one entry or all entries.
+- **Unified appearance system.** Extension controls and panels share a
+  consistent light/dark token system, accessible focus states, responsive
+  layouts, and reduced-motion support.
+- **Extension-only diagnostics.** The diagnostics panel captures errors from
+  the extension's isolated content-script world and extension-origin stack
+  traces. DeepSeek page errors and resource failures are intentionally ignored. Copy one entry or all entries.
 - **Full-screen file diff preview.** Clicking a Diffs row opens every patch for
   that `(turn, path)` group in one side-by-side preview, including groups marked
   `×N`; each side and the combined patch set can be copied.
-- **Responsive toolbar.** Extension, mode, skills, token usage, workspace, shell,
-  and diagnostics controls collapse to labeled icons when space is constrained.
+- **Active-chat usage.** The conversation header shows captured file count and
+  total attachment size for the current chat only. Its details view lists each
+  filename and exact byte-derived size, plus the active chat's message count.
 - **Per-chat pause.** Use the `Extension On/Off` toolbar switch or `/extension off`
   to send normal messages without prompt injection or injected UI in that chat;
   `/extension on` resumes the tools. The global mode and pinned skills are kept.
@@ -40,19 +41,23 @@ chat exporter that can save whole conversations or single exchanges.
 - **Floating Diffs panel.** Collects every diff grouped by turn and file
   path, and applies them to the attached workspace folder using a
   multi-strategy patch engine (exact match, EOL-normalized, trailing
-  whitespace, indent-insensitive). Rows can be individually ignored, new
-  files are detected and written verbatim, and failing patches are
-  reported back to the chat with the current file content attached.
+  whitespace, indent-insensitive). If a generated path is missing or its
+  patches do not match, the extension can search the project for the FIND
+  content and ask before applying to a candidate file.
 - **Cross-tab coordination.** Every DeepSeek tab broadcasts its pending
   diffs over a `BroadcastChannel`; the panel merges them under an
   "Other tabs" section and Apply All dispatches requests to the tab that
   owns each group.
-- **Context budget meter.** A toolbar pill shows approximate token usage
-  against the model's 1M window, broken down by history, composer,
-  staged attachments, uploaded files, and prompt prefix.
-- **Workspace folder.** Uses the File System Access API to read and write
-  files relative to a folder the user grants once. The handle is persisted
-  in IndexedDB.
+- **Shell command parsing.** Shell cards preserve quotes, escaped content,
+  semicolons, pipes, and multiline continuations in valid and partially
+  malformed command blocks.
+- **Question-card architecture preference.** The review step includes an
+  extension-owned option, enabled by default, that asks the model to choose
+  the best-fit architecture based on requirements and project constraints.
+- **Workspace center.** A full-screen tree view manages saved folders, their
+  linked chats, per-workspace settings, and the active chat's workspace. A
+  chat can explicitly use **No workspace**; local project scanning and direct
+  file writes are available only when a folder is attached.
 - **Snapshots and revert.** A snapshot of the workspace is stored in
   IndexedDB and can be restored later. `/commit` writes a unified diff to
   `.ds-commit-diff.patch`, builds a commit-message prompt, and auto-pastes
@@ -76,8 +81,10 @@ chat exporter that can save whole conversations or single exchanges.
 
 The toolbar next to the message box shows a mode button that cycles
 `Off -> Plan -> Build -> Off`. The current mode is persisted in
-`localStorage` and prepended to every outgoing message along with the
-global rules.
+`localStorage`. Global rules, each mode prompt, shell instructions, and
+workspace context are tracked per chat and only re-injected when their
+signature changes; a successful composer submission is required before the
+sent state is recorded.
 
 ### Skills
 
@@ -87,17 +94,18 @@ pin them. Pinned skills are automatically active across sessions. The
 first message in a chat after enabling a skill injects its full content
 inside `[SKILL: name] ... [/SKILL]` markers.
 
-### Context budget meter
+### Current-chat attachment usage
 
-A pill in the toolbar shows approximate token usage, e.g. `97k / 1000k`,
-with a fill bar that turns amber at 80% and red at the limit. Clicking it
-opens a popup breaking the total into history (messages), composer input,
-staged attachments, uploaded files, and prompt prefix.
+The usage pill is mounted in DeepSeek's conversation title header, not beside
+DeepThink/Search. It reports attachment metadata observed in the active chat:
+file count, total size, a per-file filename/size list, and the current chat's
+rendered message count. Files from other chats are excluded, and the meter does
+not present a token-window estimate.
 
-The limit defaults to 1,000,000 tokens (DeepSeek v4.1) and can be adjusted
-via `CONFIG.CONTEXT_LIMIT` in `lib/core.js`. Estimates use a
-character-count heuristic (`non-space / 3.5 + whitespace / 12`) that
-errs toward counting too many tokens so warnings fire early.
+The current browser-chat warning thresholds are based on observed upload UI
+values (50 files per chat and 100 MB per file), not an official permanent
+product guarantee. DeepSeek can change these values, so the detail view labels
+them as observed limits. They are distinct from the DeepSeek API file limits.
 
 ### Slash commands
 
@@ -108,7 +116,7 @@ handled locally and never reach DeepSeek.
 | --- | --- |
 | `/help` | List all registered commands. |
 | `/commit` | Snapshot the workspace, write the diff to `.ds-commit-diff.patch`, copy the commit prompt, and auto-send it. |
-| `/apply` | Apply all pending in-chat diffs to the attached workspace folder. |
+| `/apply` | Apply all pending in-chat diffs to the workspace, or download patched files when no workspace is attached. |
 | `/save [fmt] [file] [@turns]` | Export the current chat or selected turns. `fmt` is `md` (default), `txt`, `json`, or `html`; `file` overrides the generated `chat-<timestamp>.<ext>` name; `@turns` filters by exchange, e.g. `@3`, `@1,3,5`, `@2-4`, `@last`, `@all`. Alias: `/export`. |
 | `/turns` | List every exchange in the current chat with its turn index and preview. Alias: `/chats`. |
 | `/snapshot save` | Save the current tree as the new baseline. |
@@ -156,8 +164,10 @@ file in the group; a `×N` group is previewed as one combined view.
   "Other tabs" with a per-tab badge. Apply dispatches a request to the
   owning tab; Apply All fans out to every pending local and remote group.
 
-When no workspace folder is attached, applying a diff falls back to
-downloading the patched file.
+A workspace is optional for normal chat, Plan/Build prompts, and question cards.
+When no workspace folder is attached, project-wide path recovery and direct
+writes are unavailable; changes based on captured uploaded source files can
+still be reviewed and downloaded.
 
 ### Chat export
 
@@ -225,7 +235,7 @@ code block so the diffs panel can resolve it to a real file.
 │   ├── file-tracker.js           Detects [FILE: path] markers
 │   ├── file-interceptor.js       Captures uploaded files for offline patching
 │   ├── context-saver.js          Exports the chat as md / txt / json / html
-│   ├── token-meter.js            Toolbar context budget meter
+│   ├── token-meter.js            Current-chat attachment usage
 │   ├── turn-exporter.js          Per-response Export button
 │   ├── apply-panel.js            Floating diffs panel
 │   ├── mode-button.js            Toolbar mode toggle

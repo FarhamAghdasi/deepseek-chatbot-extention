@@ -87,9 +87,24 @@
     }
   }
 
+  function mountContextUsage() {
+    const header = document.querySelector("div.f8d1e4c0.the-header") || document.querySelector(".the-header");
+    if (!header) return false;
+    if (!isChatEnabled()) {
+      if (DS.TokenMeter && typeof DS.TokenMeter.closePopup === "function") DS.TokenMeter.closePopup();
+      header.querySelectorAll(":scope > .ds-token-meter").forEach((el) => el.remove());
+      return false;
+    }
+    if (DS.TokenMeter && !header.querySelector(":scope > .ds-token-meter")) {
+      header.appendChild(DS.TokenMeter.create());
+    }
+    return true;
+  }
+
   function mountButtons() {
     reconcileChatIdentity();
     removeLegacyCommandButton();
+    mountContextUsage();
 
     const bar = findToggleBar();
     if (!bar) return false;
@@ -105,7 +120,7 @@
     // obvious way back in, while all other extension controls disappear.
     if (!isChatEnabled()) {
       bar.querySelectorAll(
-        ".ds-mode-toggle-button, .ds-skills-toggle-button, .ds-token-meter, " +
+        ".ds-mode-toggle-button, .ds-skills-toggle-button, " +
         ".ds-workspace-toggle-button, .ds-shell-toggle-button"
       ).forEach((el) => el.remove());
       return true;
@@ -116,9 +131,6 @@
     }
     if (DS.SkillsPanel && !bar.querySelector("." + DS.SkillsPanel.BUTTON_CLASS)) {
       bar.appendChild(DS.SkillsPanel.createButton());
-    }
-    if (DS.TokenMeter && !bar.querySelector(".ds-token-meter")) {
-      bar.appendChild(DS.TokenMeter.create());
     }
     if (DS.WorkspacePicker && !bar.querySelector("." + DS.WorkspacePicker.BUTTON_CLASS)) {
       bar.appendChild(DS.WorkspacePicker.createButton());

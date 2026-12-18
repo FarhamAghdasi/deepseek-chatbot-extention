@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DeepSeek Plan/Build Mode",
-  "version": "1.8.4",
-  "description": "Glass UI, per-chat controls, validated per-patch diffs, console diagnostics, responsive workspaces, and response notifications for DeepSeek.",
+  "version": "1.9.0",
+  "description": "Modern full-screen settings, per-chat workspace and attachment tools, safer diff recovery, shell parsing, and extension-only diagnostics for DeepSeek.",
   "permissions": [
     "storage",
     "nativeMessaging",
@@ -20,8 +20,7 @@
       "resources": [
         "skills/*",
         "skills/**/*",
-        "styles/*.css",
-        "lib/console-page-hook.js"
+        "styles/*.css"
       ],
       "matches": [
         "https://chat.deepseek.com/*"
@@ -35,6 +34,7 @@
       ],
       "js": [
         "lib/core.js",
+        "lib/appearance.js",
         "lib/console-monitor.js",
         "lib/notifications.js",
         "lib/chat-state-watcher.js",
@@ -79,7 +79,8 @@
         "styles/workspace-picker.css",
         "styles/sidebar-workspaces.css",
         "styles/glass-ui.css",
-        "styles/console-errors.css"
+        "styles/console-errors.css",
+        "styles/appearance-system.css"
       ],
       "run_at": "document_idle",
       "all_frames": false
