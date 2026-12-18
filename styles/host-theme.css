@@ -1,0 +1,423 @@
+/* =========================================================================
+   Host page theme bridge for chat.deepseek.com.
+   Remaps DeepSeek's semantic --dsw-* tokens and restyles key chrome surfaces
+   using active --ds-* tokens so switching between:
+     - 01 · Signal Instrument (data-ds-extension-style="instrument")
+     - 02 · Editorial Drafting (data-ds-extension-style="editorial")
+   transforms the entire workspace in both light and dark modes.
+
+   Gated by html:not([data-ds-extension-paused="1"]) so pausing the extension
+   instantly restores native DeepSeek styling.
+
+   Note: hashed structural selectors (from DeepSeek commit 4ca55477) are kept
+   isolated at the bottom for easy maintenance if the host rebuilds.
+   ========================================================================= */
+
+html:not([data-ds-extension-paused="1"]) body {
+  /* Semantic canvas, layers, and overlays */
+  --dsw-alias-bg-base: var(--ds-bg);
+  --dsw-alias-bg-layer-1: var(--ds-surface);
+  --dsw-alias-bg-layer-2: var(--ds-surface);
+  --dsw-alias-bg-layer-3: var(--ds-surface-raised);
+  --dsw-alias-bg-module-platform: var(--ds-surface-sunk);
+  --dsw-alias-bg-multi-select: var(--ds-surface-sunk);
+  --dsw-alias-bg-overlay: var(--ds-surface-raised);
+  --dsw-alias-bg-mask-1: var(--ds-scrim);
+  --dsw-alias-bg-mask-3: var(--ds-scrim);
+
+  /* Borders */
+  --dsw-alias-border-l1: var(--ds-sep);
+  --dsw-alias-border-l2-darkmode-thin: var(--ds-border);
+  --dsw-alias-border-l2: var(--ds-border);
+  --dsw-alias-border-l3: var(--ds-border-strong);
+  --dsw-alias-border-l4: var(--ds-border-strong);
+
+  /* Brand & primary actions (recolors whale mark, sidebar logo, links, toggles) */
+  --dsw-alias-brand-primary: var(--ds-accent);
+  --dsw-alias-brand-primary-invert: var(--ds-accent);
+  --dsw-alias-brand-text: var(--ds-accent-hover);
+  --dsw-alias-button-primary-fill: var(--ds-accent);
+  --dsw-alias-button-primary-hover: var(--ds-accent-hover);
+  --dsw-alias-button-primary-dimmed: var(--ds-surface-sunk);
+  --dsw-alias-button-info-fill: var(--ds-accent);
+  --dsw-alias-button-info-hover: var(--ds-accent-hover);
+  --dsw-alias-button-floating-fill: var(--ds-surface-raised);
+  --dsw-alias-button-floating-hover: var(--ds-surface-sunk);
+  --dsw-alias-button-elevated-fill: var(--ds-surface-raised);
+  --dsw-alias-button-ghost-active-border: var(--ds-accent-line);
+  --dsw-alias-button-ghost-active-fill: var(--ds-accent-soft);
+  --dsw-alias-button-ghost-active-hover: var(--ds-accent-soft);
+
+  /* Static DeepSeek blues referenced directly in a few host rules */
+  --dsw-static-deepseek-50: var(--ds-accent-soft);
+  --dsw-static-deepseek-450: var(--ds-accent-hover);
+  --dsw-static-deepseek-500: var(--ds-accent);
+  --dsw-static-deepseek-900: var(--ds-accent-soft);
+
+  /* Interactive states */
+  --dsw-alias-interactive-bg-hover: var(--ds-hover);
+  --dsw-alias-interactive-bg-active: var(--ds-active);
+  --dsw-alias-interactive-bg-hover-solid: var(--ds-surface-sunk);
+  --dsw-alias-interactive-bg-hover-danger: var(--ds-danger-soft);
+
+  /* Labels & ink */
+  --dsw-alias-label-primary: var(--ds-text);
+  --dsw-alias-label-primary-dimmed: var(--ds-text);
+  --dsw-alias-label-primary-foreground: var(--ds-accent-ink);
+  --dsw-alias-label-primary-inverted: var(--ds-bg);
+  --dsw-alias-label-secondary: var(--ds-text-muted);
+  --dsw-alias-label-tertiary: var(--ds-text-muted);
+  --dsw-alias-label-caption: var(--ds-text-muted);
+  --dsw-alias-label-dimmed: var(--ds-text-muted);
+
+  /* Markdown, code blocks, citations */
+  --dsw-alias-markdown-citation: var(--ds-surface-sunk);
+  --dsw-alias-markdown-code-block: var(--ds-surface-sunk);
+  --dsw-alias-markdown-code-block-banner: var(--ds-bg);
+  --dsw-alias-markdown-code-segment-selected: var(--ds-surface);
+  --dsw-alias-markdown-code-segment-unselected: var(--ds-surface-sunk);
+  --dsw-alias-markdown-inline-code: var(--ds-surface-sunk);
+  --dsw-alias-markdown-placeholder: var(--ds-surface-sunk);
+  --dsw-alias-markdown-tag: var(--ds-surface-sunk);
+
+  /* Scrollbars */
+  --dsw-alias-scrollbar-bg-l1: var(--ds-border-strong);
+  --dsw-alias-scrollbar-bg-l2: var(--ds-border-strong);
+
+  /* Host-specific surfaces */
+  --dsw-specific-bubble: var(--ds-surface);
+  --dsw-specific-bubble-highlight: var(--ds-accent-soft);
+  --dsw-specific-input-major: var(--ds-surface);
+  --dsw-specific-login-input: var(--ds-surface);
+  --dsw-specific-menu: var(--ds-surface-raised);
+  --dsw-specific-selector: var(--ds-surface-sunk);
+  --dsw-specific-sidebar-fill: var(--ds-surface);
+  --dsw-specific-sidebar-nav-item-active: var(--ds-accent-soft);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--ds-accent-soft);
+  --dsw-specific-sidebar-nav-item-hover: var(--ds-surface-sunk);
+  --dsw-specific-tip: var(--ds-surface-raised);
+
+  background-color: var(--ds-bg);
+  color: var(--ds-text);
+  font-family: var(--ds-font-sans);
+  caret-color: var(--ds-accent);
+}
+
+html:not([data-ds-extension-paused="1"]) body ::selection {
+  background: var(--ds-accent-soft);
+  color: var(--ds-text);
+}
+
+/* --- Stable host class chrome overrides --- */
+/* Surface and bottom border live on outer ._2be88ba only to avoid a double line. */
+html:not([data-ds-extension-paused="1"]) .the-header {
+  background-color: transparent;
+  border-bottom: 0;
+  align-items: center;
+  padding-inline: 16px;
+}
+
+html:not([data-ds-extension-paused="1"]) .ds-toggle-button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--ds-radius-sm);
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+html:not([data-ds-extension-paused="1"]) .ds-toggle-button.ds-toggle-button--selected {
+  background-color: var(--ds-accent-soft);
+  border-color: var(--ds-accent-line);
+  color: var(--ds-accent-hover);
+}
+
+html:not([data-ds-extension-paused="1"]) .ds-toggle-button:hover:not(.ds-toggle-button--disabled) {
+  background-color: var(--ds-surface-sunk);
+  border-color: var(--ds-accent-line);
+}
+
+html:not([data-ds-extension-paused="1"]) .ds-focus-ring {
+  --dsl-focus-ring-color: var(--ds-accent);
+}
+
+html:not([data-ds-extension-paused="1"]) .ds-markdown pre,
+html:not([data-ds-extension-paused="1"]) .md-code-block {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+}
+
+/* Only style native scrollbars when DeepSeek's custom overlay bar is disabled;
+   otherwise it beats `.ds-scroll-area--enabled { scrollbar-width: none }` and shows two bars. */
+html:not([data-ds-extension-paused="1"]) .ds-scroll-area:not(.ds-scroll-area--enabled) {
+  scrollbar-color: var(--ds-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* --- Hashed DeepSeek structural selectors (commit 4ca55477) --- */
+/* Main canvas & header positioning */
+html:not([data-ds-extension-paused="1"]) :is(.cb86951c, .c3ecdb44, ._7780f2e, ._765a5cd, ._660ca72) {
+  background-color: var(--ds-bg);
+}
+
+html:not([data-ds-extension-paused="1"]) ._2be88ba {
+  background-color: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-border);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  html:not([data-ds-extension-paused="1"]) .f8d1e4c0.the-header {
+    position: relative;
+    height: 100%;
+    margin-top: 0;
+    align-items: center;
+    padding-inline: 18px;
+  }
+
+  /* Align collapsed-sidebar floating cluster (whale + capsule) and right share
+     button to the exact 30px vertical midline of the 60px ._2be88ba header bar. */
+  html:not([data-ds-extension-paused="1"]) ._5a20a69 {
+    margin-top: 0;
+    height: 60px;
+    align-items: center;
+  }
+
+  html:not([data-ds-extension-paused="1"]) .be06bd5d {
+    top: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Center the attachment meter in the desktop header so it clears the
+     top-left floating capsule when collapsed and stays centered when expanded. */
+  html:not([data-ds-extension-paused="1"]) .f8d1e4c0.the-header > .ds-token-meter.ds-context-usage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    max-width: min(320px, 34vw);
+    z-index: 2;
+  }
+}
+
+/* Sidebar frame, logo bar, New chat control, date labels, chat rows */
+html:not([data-ds-extension-paused="1"]) .b8812f16 {
+  background-color: var(--ds-surface);
+  border-right: 1px solid var(--ds-border);
+}
+
+html:not([data-ds-extension-paused="1"]) ._262baab {
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--ds-sep);
+}
+
+html:not([data-ds-extension-paused="1"]) ._5a8ac7a {
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: none;
+  color: var(--ds-text);
+  font-weight: 600;
+  transition: background-color var(--ds-dur-fast) var(--ds-ease),
+    border-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+html:not([data-ds-extension-paused="1"]) ._5a8ac7a:hover {
+  background-color: var(--ds-surface-sunk);
+  border-color: var(--ds-accent-line);
+}
+
+html:not([data-ds-extension-paused="1"]) .f3d18f6a {
+  color: var(--ds-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html:not([data-ds-extension-paused="1"]) ._546d736 {
+  border-radius: var(--ds-radius-sm);
+  border: 1px solid transparent;
+  color: var(--ds-text);
+  height: 36px;
+  transition: background-color var(--ds-dur-fast) var(--ds-ease),
+    border-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+html:not([data-ds-extension-paused="1"]) ._546d736:hover {
+  background-color: var(--ds-surface-sunk);
+}
+
+/* Keep DeepSeek's right-side message minimap ticks inside its rounded card
+   without clipping any hover preview tooltip outside the rail. */
+html:not([data-ds-extension-paused="1"]) ._189b4a0 {
+  padding-block: 8px;
+  box-sizing: border-box;
+  border-radius: var(--ds-radius-lg);
+}
+
+html:not([data-ds-extension-paused="1"]) ._189b4a0 ._6ffc3c9 {
+  height: calc(100% + 12px);
+  max-height: calc(100% + 12px);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Keep DeepSeek's secondary "..." fade color and match its right corners to the row radius. */
+html:not([data-ds-extension-paused="1"]) ._546d736 ._254829d {
+  border-top-right-radius: max(0px, calc(var(--ds-radius-sm) - 1px));
+  border-bottom-right-radius: max(0px, calc(var(--ds-radius-sm) - 1px));
+}
+
+html:not([data-ds-extension-paused="1"]) body.rtl ._546d736 ._254829d {
+  border-radius: max(0px, calc(var(--ds-radius-sm) - 1px)) 0 0 max(0px, calc(var(--ds-radius-sm) - 1px));
+}
+
+/* Greeting heading */
+html:not([data-ds-extension-paused="1"]) ._5758a85 ._6c7e7df {
+  color: var(--ds-text);
+  letter-spacing: -0.02em;
+}
+
+/* Composer shell & send action */
+html:not([data-ds-extension-paused="1"]) ._77cefa5 {
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: none;
+  transition: border-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+html:not([data-ds-extension-paused="1"]) ._77cefa5:focus-within {
+  border-color: var(--ds-accent-line);
+}
+
+html:not([data-ds-extension-paused="1"]) ._77cefa5 ._27c9245 {
+  color: var(--ds-text);
+  caret-color: var(--ds-accent);
+}
+
+html:not([data-ds-extension-paused="1"]) ._77cefa5 .ec4f5d61 {
+  padding: 10px 12px;
+  border-top: 1px solid var(--ds-sep);
+  background-color: var(--ds-bg);
+}
+
+html:not([data-ds-extension-paused="1"]) ._52c986b {
+  background: var(--ds-accent);
+  color: var(--ds-accent-ink);
+  border-radius: var(--ds-radius-sm);
+}
+
+html:not([data-ds-extension-paused="1"]) ._52c986b:not(.bd74640a):hover {
+  background: var(--ds-accent-hover);
+}
+
+html:not([data-ds-extension-paused="1"]) ._52c986b.bd74640a {
+  background: var(--ds-surface-sunk);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-muted);
+  opacity: 1;
+}
+
+/* User message bubbles & fade overlay */
+html:not([data-ds-extension-paused="1"]) .fbb737a4 {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  color: var(--ds-text);
+}
+
+html:not([data-ds-extension-paused="1"]) .d077096d {
+  background-image: linear-gradient(to left, var(--ds-surface) 28%, transparent);
+}
+
+/* =========================================================================
+   Style-specific host identity: 01 Signal Instrument vs 02 Editorial Drafting
+   ========================================================================= */
+
+/* 01 · Signal Instrument: machined chassis, strong rules, mono chrome, tight 2-4px edges */
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) .b8812f16 {
+  border-right-color: var(--ds-border-strong);
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._262baab,
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._2be88ba {
+  border-bottom-color: var(--ds-border-strong);
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._5a8ac7a,
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) .f3d18f6a,
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) .ds-toggle-button {
+  font-family: var(--ds-font-mono);
+  font-weight: 600;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._5a8ac7a {
+  font-size: 13px;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._5a8ac7a::after {
+  font-size: 10.5px;
+  right: 8px;
+  letter-spacing: -0.02em;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) body.rtl ._5a8ac7a::after {
+  left: 8px;
+  right: auto;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) .f3d18f6a {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._546d736:hover {
+  background-color: var(--ds-accent-soft);
+  border-color: var(--ds-accent-line);
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._5758a85 ._6c7e7df {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) ._77cefa5 .ec4f5d61 {
+  background-color: var(--ds-surface-sunk);
+  border-top-color: var(--ds-border);
+}
+
+html[data-ds-extension-style="instrument"]:not([data-ds-extension-paused="1"]) .fbb737a4 {
+  border-color: var(--ds-border-strong);
+}
+
+/* 02 · Editorial Drafting: calm paper/slate sheet, subtle hairlines, sans chrome */
+html[data-ds-extension-style="editorial"]:not([data-ds-extension-paused="1"]) ._5a8ac7a {
+  background-color: var(--ds-accent-soft);
+  border-color: var(--ds-accent-line);
+  color: var(--ds-accent-hover);
+}
+
+html[data-ds-extension-style="editorial"]:not([data-ds-extension-paused="1"]) ._5a8ac7a:hover {
+  background-color: var(--ds-accent);
+  color: var(--ds-accent-ink);
+}
+
+html[data-ds-extension-style="editorial"]:not([data-ds-extension-paused="1"]) ._5a8ac7a:hover::after {
+  color: var(--ds-accent-ink);
+  opacity: 0.9;
+}
+
+html[data-ds-extension-style="editorial"]:not([data-ds-extension-paused="1"]) ._5758a85 ._6c7e7df {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}

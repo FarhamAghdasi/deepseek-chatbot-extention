@@ -138,6 +138,9 @@
     if (DS.ShellSettings && !bar.querySelector("." + DS.ShellSettings.BUTTON_CLASS)) {
       bar.appendChild(DS.ShellSettings.createButton());
     }
+    if (DS.Appearance && typeof DS.Appearance.applyToolbarOrder === "function") {
+      DS.Appearance.applyToolbarOrder(bar);
+    }
     return true;
   }
 
@@ -187,7 +190,6 @@
       if (typeof DS.closeComposerAutocomplete === "function") DS.closeComposerAutocomplete();
       return;
     }
-    if (DS.SidebarWorkspaces && typeof DS.SidebarWorkspaces.setEnabled === "function") DS.SidebarWorkspaces.setEnabled(true);
     if (DS.ApplyPanel && DS.ApplyPanel.el) DS.ApplyPanel.el.style.display = "";
     if (DS.DiffRenderer) DS.DiffRenderer.processAll();
     if (DS.FileTracker) DS.FileTracker.scanAll();
@@ -218,6 +220,13 @@
       mountButtons();
       processPageFeatures();
       if (DS.ChatToggle) DS.ChatToggle.renderButton();
+    });
+
+    window.addEventListener("ds:toolbar-order-change", () => {
+      const bar = findToggleBar();
+      if (bar && DS.Appearance && typeof DS.Appearance.applyToolbarOrder === "function") {
+        DS.Appearance.applyToolbarOrder(bar);
+      }
     });
 
     mountButtons();
@@ -260,7 +269,6 @@
       typeof Storage.loadSentWorkspaces === "function" ? Storage.loadSentWorkspaces() : {};
 
     if (DS.FileInterceptor) DS.FileInterceptor.init();
-    if (DS.SidebarWorkspaces) DS.SidebarWorkspaces.start();
     if (DS.Notifications) DS.Notifications.init();
     if (DS.ChatStateWatcher) DS.ChatStateWatcher.start();
     installPaletteShortcut();

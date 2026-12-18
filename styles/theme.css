@@ -1,48 +1,686 @@
 /**
- * Shared design tokens for the DS-Mode UI. Loaded before every other
- * ds-* stylesheet so its variables are available everywhere. Individual
- * stylesheets still have their own hard-coded fallback colors (so nothing
- * breaks if this file fails to load), but ds-shell.css and
- * ds-workspace-picker.css now read from these tokens for anything new.
+ * Dual switchable design system for DeepSeek Plan/Build Mode:
+ *   - 02 · Editorial Drafting (`editorial`, default): warm stone / charcoal + Mineral Teal
+ *   - 01 · Signal Instrument (`instrument`): anodized matte chassis + Vermilion Copper
+ * Single source of truth for palette, type, radii, layering, motion, base
+ * interaction affordances, paused-chat visibility, and reduced-motion rules.
+ *
+ * Polarity tracks `html[data-ds-extension-theme]` set by lib/appearance.js.
+ * The prefers-color-scheme fallback applies only before that attribute exists.
  */
-:root {
-  --ds-accent: 37, 99, 235;       /* blue-600 */
-  --ds-accent-soft: 59, 130, 246; /* blue-500 */
-  --ds-ok: 5, 150, 105;           /* emerald-600 */
-  --ds-warn: 180, 83, 9;          /* amber-700 */
-  --ds-danger: 185, 28, 28;       /* red-700 */
 
-  --ds-radius-sm: 8px;
-  --ds-radius-md: 10px;
-  --ds-radius-lg: 14px;
+:root {
+  color-scheme: light;
+
+  /* Neutrals: warm stone-paper ground, white sheet, recessed drafting well. */
+  --ds-bg: #f6f5f2;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #ffffff;
+  --ds-surface-sunk: #ebeae4;
+  --ds-hover: rgba(30, 32, 34, 0.055);
+  --ds-active: rgba(30, 32, 34, 0.095);
+  --ds-scrim: rgba(20, 21, 23, 0.44);
+
+  --ds-text: #1e2022;
+  --ds-text-muted: #53595f;
+  --ds-text-on-sunk: #4d5358;
+
+  /* --ds-border is for decorative hairlines; --ds-border-strong meets 3:1 on controls. */
+  --ds-border: #dcdad2;
+  --ds-border-strong: #73777a;
+  --ds-sep: #e4e2da;
+
+  /* Deliberate single accent: Mineral Teal (separates extension chrome from DeepSeek blue). */
+  --ds-accent: #0f6b5f;
+  --ds-accent-hover: #0d5c52;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e5f0ee;
+  --ds-accent-line: #0f6b5f;
+
+  /* Semantic state & diff palette (reserved for real status and patch meaning). */
+  --ds-ok: #136544;
+  --ds-ok-soft: #e6f2ec;
+  --ds-ok-line: #2d8a62;
+
+  --ds-warn: #854d0e;
+  --ds-warn-soft: #f7f0df;
+  --ds-warn-line: #b46914;
+
+  --ds-danger: #9f2626;
+  --ds-danger-soft: #f9e8e8;
+  --ds-danger-line: #b93838;
+  --ds-danger-solid: #b91c1c;
+  --ds-danger-ink: #ffffff;
+
+  --ds-add: #0f5c3d;
+  --ds-add-bg: #ecf6f1;
+  --ds-add-head: #dff0e8;
+  --ds-add-line: #8bc4a9;
+
+  --ds-del: #8c1d1d;
+  --ds-del-bg: #fcefef;
+  --ds-del-head: #f8dfdf;
+  --ds-del-line: #df9e9e;
+
+  --ds-neutral-tag: #4f5760;
+  --ds-neutral-tag-bg: #eaecef;
+
+  /* Typography: native stacks keep zero-CLS load inside Chrome extensions. */
+  --ds-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Stepped radii (hierarchy instead of uniform pills). */
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
   --ds-radius-pill: 999px;
 
-  --ds-shadow-pop: 0 10px 32px rgba(15, 17, 20, 0.14), 0 2px 8px rgba(15, 17, 20, 0.06);
+  /* Elevation: flat docked controls; soft offset shadow only on floating surfaces. */
+  --ds-shadow-float: 0 12px 32px rgba(20, 21, 23, 0.14), 0 2px 8px rgba(20, 21, 23, 0.06);
+  --ds-shadow-dialog: 0 20px 56px rgba(20, 21, 23, 0.22), 0 4px 14px rgba(20, 21, 23, 0.08);
+
+  /* Explicit stacking scale. */
+  --ds-z-inline: 5;
+  --ds-z-panel: 999997;
+  --ds-z-popover: 2147483600;
+  --ds-z-autocomplete: 2147483601;
+  --ds-z-modal: 2147483640;
+  --ds-z-fullscreen: 2147483642;
+  --ds-z-overlay-top: 2147483645;
+
+  /* Motion: restrained hover/focus and quick panel entrance. */
   --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ds-ease-fast: cubic-bezier(0.4, 0, 0.2, 1);
+  --ds-dur-fast: 140ms;
+  --ds-dur-med: 180ms;
 }
 
+:root[data-ds-extension-theme="dark"] {
+  color-scheme: dark;
+
+  --ds-bg: #141517;
+  --ds-surface: #1c1e21;
+  --ds-surface-raised: #222529;
+  --ds-surface-sunk: #24272b;
+  --ds-hover: rgba(236, 238, 240, 0.07);
+  --ds-active: rgba(236, 238, 240, 0.12);
+  --ds-scrim: rgba(0, 0, 0, 0.66);
+
+  --ds-text: #eceef0;
+  --ds-text-muted: #9aa3ad;
+  --ds-text-on-sunk: #a2abb5;
+
+  --ds-border: #30343a;
+  --ds-border-strong: #6b727a;
+  --ds-sep: #292d32;
+
+  --ds-accent: #5ec4b4;
+  --ds-accent-hover: #72d1c2;
+  --ds-accent-ink: #0d1917;
+  --ds-accent-soft: #1b2d2b;
+  --ds-accent-line: #5ec4b4;
+
+  --ds-ok: #6ed2a4;
+  --ds-ok-soft: #172821;
+  --ds-ok-line: #3d9a72;
+
+  --ds-warn: #ecc06e;
+  --ds-warn-soft: #2b2416;
+  --ds-warn-line: #b98935;
+
+  --ds-danger: #f28b82;
+  --ds-danger-soft: #2d1b1c;
+  --ds-danger-line: #c75c56;
+  --ds-danger-solid: #f28b82;
+  --ds-danger-ink: #1c1010;
+
+  --ds-add: #82dfb4;
+  --ds-add-bg: #152920;
+  --ds-add-head: #1b3428;
+  --ds-add-line: #3a7558;
+
+  --ds-del: #f6a59e;
+  --ds-del-bg: #2e191a;
+  --ds-del-head: #3a2022;
+  --ds-del-line: #8c4743;
+
+  --ds-neutral-tag: #b8c0ca;
+  --ds-neutral-tag-bg: #282c32;
+
+  --ds-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+  --ds-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.58), 0 6px 18px rgba(0, 0, 0, 0.34);
+}
+
+/* First-paint fallback before lib/appearance.js sets data-ds-extension-theme. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ds-shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  :root:not([data-ds-extension-theme]) {
+    color-scheme: dark;
+
+    --ds-bg: #141517;
+    --ds-surface: #1c1e21;
+    --ds-surface-raised: #222529;
+    --ds-surface-sunk: #24272b;
+    --ds-hover: rgba(236, 238, 240, 0.07);
+    --ds-active: rgba(236, 238, 240, 0.12);
+    --ds-scrim: rgba(0, 0, 0, 0.66);
+
+    --ds-text: #eceef0;
+    --ds-text-muted: #9aa3ad;
+    --ds-text-on-sunk: #a2abb5;
+
+    --ds-border: #30343a;
+    --ds-border-strong: #6b727a;
+    --ds-sep: #292d32;
+
+    --ds-accent: #5ec4b4;
+    --ds-accent-hover: #72d1c2;
+    --ds-accent-ink: #0d1917;
+    --ds-accent-soft: #1b2d2b;
+    --ds-accent-line: #5ec4b4;
+
+    --ds-ok: #6ed2a4;
+    --ds-ok-soft: #172821;
+    --ds-ok-line: #3d9a72;
+
+    --ds-warn: #ecc06e;
+    --ds-warn-soft: #2b2416;
+    --ds-warn-line: #b98935;
+
+    --ds-danger: #f28b82;
+    --ds-danger-soft: #2d1b1c;
+    --ds-danger-line: #c75c56;
+    --ds-danger-solid: #f28b82;
+    --ds-danger-ink: #1c1010;
+
+    --ds-add: #82dfb4;
+    --ds-add-bg: #152920;
+    --ds-add-head: #1b3428;
+    --ds-add-line: #3a7558;
+
+    --ds-del: #f6a59e;
+    --ds-del-bg: #2e191a;
+    --ds-del-head: #3a2022;
+    --ds-del-line: #8c4743;
+
+    --ds-neutral-tag: #b8c0ca;
+    --ds-neutral-tag-bg: #282c32;
+
+    --ds-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
+    --ds-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.58), 0 6px 18px rgba(0, 0, 0, 0.34);
   }
 }
 
-/* Entrance animation for floating panels (workspace picker, shell
-   settings, command palette). Panels toggle `data-ds-anim="in"` on mount
-   via a shared helper so this only needs writing once. */
+/* =========================================================================
+   Style mode 01: Signal Instrument (anodized matte chassis, Vermilion Copper
+   accent, tight 2-4px edges, crisp technical framing).
+   ========================================================================= */
+:root[data-ds-extension-style="instrument"] {
+  --ds-bg: #eceef0;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #ffffff;
+  --ds-surface-sunk: #dfe3e7;
+  --ds-hover: rgba(17, 21, 26, 0.06);
+  --ds-active: rgba(17, 21, 26, 0.11);
+  --ds-scrim: rgba(14, 17, 22, 0.5);
+
+  --ds-text: #11151a;
+  --ds-text-muted: #4a545e;
+  --ds-text-on-sunk: #434c56;
+
+  --ds-border: #c5cbd2;
+  --ds-border-strong: #6d7680;
+  --ds-sep: #cfd4da;
+
+  --ds-accent: #b33a09;
+  --ds-accent-hover: #9a3412;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #fdeee6;
+  --ds-accent-line: #b33a09;
+
+  --ds-ok: #136544;
+  --ds-ok-soft: #e4f2eb;
+  --ds-ok-line: #2f7d5b;
+
+  --ds-warn: #854d0e;
+  --ds-warn-soft: #f7eed9;
+  --ds-warn-line: #a16207;
+
+  --ds-danger: #991b1b;
+  --ds-danger-soft: #fcebeb;
+  --ds-danger-line: #b91c1c;
+  --ds-danger-solid: #b91c1c;
+  --ds-danger-ink: #ffffff;
+
+  --ds-add: #14532d;
+  --ds-add-bg: #e8f5ed;
+  --ds-add-head: #d1eadb;
+  --ds-add-line: #76b891;
+
+  --ds-del: #991b1b;
+  --ds-del-bg: #fcebeb;
+  --ds-del-head: #f6d5d5;
+  --ds-del-line: #d98282;
+
+  --ds-neutral-tag: #434c56;
+  --ds-neutral-tag-bg: #dfe3e7;
+
+  --ds-radius-xs: 2px;
+  --ds-radius-sm: 3px;
+  --ds-radius-md: 4px;
+  --ds-radius-lg: 4px;
+
+  --ds-shadow-float: 0 10px 26px rgba(14, 17, 22, 0.16), 0 1px 4px rgba(14, 17, 22, 0.08);
+  --ds-shadow-dialog: 0 18px 44px rgba(14, 17, 22, 0.24), 0 2px 8px rgba(14, 17, 22, 0.1);
+}
+
+:root[data-ds-extension-style="instrument"][data-ds-extension-theme="dark"] {
+  --ds-bg: #0e1116;
+  --ds-surface: #161b22;
+  --ds-surface-raised: #1b212a;
+  --ds-surface-sunk: #1e242d;
+  --ds-hover: rgba(240, 243, 246, 0.07);
+  --ds-active: rgba(240, 243, 246, 0.13);
+  --ds-scrim: rgba(0, 0, 0, 0.72);
+
+  --ds-text: #f0f3f6;
+  --ds-text-muted: #9ba6b2;
+  --ds-text-on-sunk: #a7b1bc;
+
+  --ds-border: #2d3540;
+  --ds-border-strong: #667382;
+  --ds-sep: #252c36;
+
+  --ds-accent: #fb923c;
+  --ds-accent-hover: #fdba74;
+  --ds-accent-ink: #1a0a02;
+  --ds-accent-soft: #2c1810;
+  --ds-accent-line: #fb923c;
+
+  --ds-ok: #6ee7b7;
+  --ds-ok-soft: #142a21;
+  --ds-ok-line: #34a075;
+
+  --ds-warn: #fcd34d;
+  --ds-warn-soft: #2c2210;
+  --ds-warn-line: #c49228;
+
+  --ds-danger: #fca5a5;
+  --ds-danger-soft: #2a1416;
+  --ds-danger-line: #b55459;
+  --ds-danger-solid: #fca5a5;
+  --ds-danger-ink: #1a0a0a;
+
+  --ds-add: #86efac;
+  --ds-add-bg: #13281d;
+  --ds-add-head: #1b3828;
+  --ds-add-line: #3b7d57;
+
+  --ds-del: #fca5a5;
+  --ds-del-bg: #2a1416;
+  --ds-del-head: #3a1c1e;
+  --ds-del-line: #8f4145;
+
+  --ds-neutral-tag: #c1cad4;
+  --ds-neutral-tag-bg: #262d38;
+
+  --ds-shadow-float: 0 12px 30px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --ds-shadow-dialog: 0 22px 54px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ds-extension-style="instrument"]:not([data-ds-extension-theme]) {
+    --ds-bg: #0e1116;
+    --ds-surface: #161b22;
+    --ds-surface-raised: #1b212a;
+    --ds-surface-sunk: #1e242d;
+    --ds-hover: rgba(240, 243, 246, 0.07);
+    --ds-active: rgba(240, 243, 246, 0.13);
+    --ds-scrim: rgba(0, 0, 0, 0.72);
+
+    --ds-text: #f0f3f6;
+    --ds-text-muted: #9ba6b2;
+    --ds-text-on-sunk: #a7b1bc;
+
+    --ds-border: #2d3540;
+    --ds-border-strong: #667382;
+    --ds-sep: #252c36;
+
+    --ds-accent: #fb923c;
+    --ds-accent-hover: #fdba74;
+    --ds-accent-ink: #1a0a02;
+    --ds-accent-soft: #2c1810;
+    --ds-accent-line: #fb923c;
+
+    --ds-ok: #6ee7b7;
+    --ds-ok-soft: #142a21;
+    --ds-ok-line: #34a075;
+
+    --ds-warn: #fcd34d;
+    --ds-warn-soft: #2c2210;
+    --ds-warn-line: #c49228;
+
+    --ds-danger: #fca5a5;
+    --ds-danger-soft: #2a1416;
+    --ds-danger-line: #b55459;
+    --ds-danger-solid: #fca5a5;
+    --ds-danger-ink: #1a0a0a;
+
+    --ds-add: #86efac;
+    --ds-add-bg: #13281d;
+    --ds-add-head: #1b3828;
+    --ds-add-line: #3b7d57;
+
+    --ds-del: #fca5a5;
+    --ds-del-bg: #2a1416;
+    --ds-del-head: #3a1c1e;
+    --ds-del-line: #8f4145;
+
+    --ds-neutral-tag: #c1cad4;
+    --ds-neutral-tag-bg: #262d38;
+
+    --ds-shadow-float: 0 12px 30px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+    --ds-shadow-dialog: 0 22px 54px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.38);
+  }
+}
+
+/* Base typography, box model, selection, caret, and scrollbar polish scoped strictly
+   to extension-owned roots so DeepSeek's native page styles stay untouched. */
+:is(
+  .ds-workspace-picker,
+  .ds-workspace-picker__overlay,
+  .ds-shell-settings,
+  .ds-shell-settings__overlay,
+  .ds-skills-panel,
+  .ds-apply-panel,
+  .ds-diff-preview-overlay,
+  .ds-command-palette,
+  .ds-cmd-autocomplete,
+  .ds-qcard,
+  .ds-shell-card,
+  .ds-permission-popup-overlay,
+  .ds-path-recovery-overlay,
+  .ds-console-errors-overlay,
+  .ds-token-meter__popup,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover,
+  .ds-mode-toggle-button,
+  .ds-skills-toggle-button,
+  .ds-workspace-toggle-button,
+  .ds-shell-toggle-button,
+  .ds-extension-toggle-button,
+  .ds-console-errors-button,
+  .ds-token-meter,
+  .ds-chat-context-usage,
+  .ds-turn-export-btn,
+  .ds-composer-banner
+) {
+  box-sizing: border-box;
+  font-family: var(--ds-font-sans);
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--ds-accent);
+}
+
+:is(
+  .ds-workspace-picker,
+  .ds-shell-settings,
+  .ds-skills-panel,
+  .ds-apply-panel,
+  .ds-diff-preview-overlay,
+  .ds-command-palette,
+  .ds-cmd-autocomplete,
+  .ds-qcard,
+  .ds-shell-card,
+  .ds-permission-popup-overlay,
+  .ds-path-recovery-overlay,
+  .ds-console-errors-overlay,
+  .ds-token-meter__popup,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover
+) * {
+  box-sizing: border-box;
+}
+
+:is(
+  .ds-workspace-picker,
+  .ds-shell-settings,
+  .ds-skills-panel,
+  .ds-apply-panel,
+  .ds-diff-preview,
+  .ds-command-palette__box,
+  .ds-cmd-autocomplete,
+  .ds-qcard,
+  .ds-shell-card,
+  .ds-permission-popup,
+  .ds-path-recovery-dialog,
+  .ds-console-errors-panel,
+  .ds-token-meter__popup,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover
+) ::selection {
+  background: var(--ds-accent-soft);
+  color: var(--ds-text);
+}
+
+/* Native scrollbars tuned to the palette on extension scroll regions. */
+:is(
+  .ds-workspace-picker,
+  .ds-shell-settings,
+  .ds-skills-panel,
+  .ds-apply-panel,
+  .ds-diff-preview,
+  .ds-diff-view,
+  .ds-command-palette__box,
+  .ds-cmd-autocomplete,
+  .ds-console-errors-panel,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover,
+  .ds-path-recovery-dialog
+) {
+  scrollbar-color: var(--ds-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Shared interaction affordances: pointer on enabled controls, not-allowed on disabled. */
+:is(
+  .ds-mode-toggle-button,
+  .ds-skills-toggle-button,
+  .ds-workspace-toggle-button,
+  .ds-shell-toggle-button,
+  .ds-extension-toggle-button,
+  .ds-console-errors-button,
+  .ds-token-meter,
+  .ds-chat-context-usage,
+  .ds-turn-export-btn,
+  .ds-diff-banner-btn,
+  .ds-sidebar-ws-view,
+  .ds-sidebar-ws-manage,
+  .ds-sidebar-ws-toggle,
+  .ds-sidebar-ws-section-toggle,
+  .ds-sidebar-ws-item,
+  .ds-workspace-picker button,
+  .ds-workspace-picker label,
+  .ds-workspace-picker a[href],
+  .ds-shell-settings button,
+  .ds-shell-settings label,
+  .ds-skills-panel button,
+  .ds-skills-panel label,
+  .ds-apply-panel button,
+  .ds-apply-panel label,
+  .ds-diff-view button,
+  .ds-diff-preview button,
+  .ds-command-palette button,
+  .ds-command-palette [role="option"],
+  .ds-qcard button,
+  .ds-qcard label,
+  .ds-shell-card button,
+  .ds-shell-card label,
+  .ds-permission-popup button,
+  .ds-path-recovery-dialog button,
+  .ds-console-errors-panel button,
+  .ds-token-meter__popup button,
+  .ds-context-usage__popover button,
+  .ds-context-usage-popover button
+):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+:is(
+  .ds-workspace-picker button,
+  .ds-shell-settings button,
+  .ds-skills-panel button,
+  .ds-apply-panel button,
+  .ds-diff-view button,
+  .ds-diff-preview button,
+  .ds-qcard button,
+  .ds-shell-card button,
+  .ds-permission-popup button,
+  .ds-path-recovery-dialog button,
+  .ds-console-errors-panel button,
+  .ds-token-meter__popup button,
+  .ds-context-usage__popover button,
+  .ds-context-usage-popover button,
+  .ds-turn-export-btn,
+  .ds-mode-toggle-button,
+  .ds-skills-toggle-button,
+  .ds-workspace-toggle-button,
+  .ds-shell-toggle-button,
+  .ds-extension-toggle-button,
+  .ds-console-errors-button
+):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Single high-contrast keyboard focus ring across all extension controls. */
+:is(
+  .ds-mode-toggle-button,
+  .ds-skills-toggle-button,
+  .ds-workspace-toggle-button,
+  .ds-shell-toggle-button,
+  .ds-extension-toggle-button,
+  .ds-console-errors-button,
+  .ds-token-meter,
+  .ds-chat-context-usage,
+  .ds-turn-export-btn,
+  .ds-diff-banner-btn,
+  .ds-sidebar-ws-view,
+  .ds-sidebar-ws-manage,
+  .ds-sidebar-ws-toggle,
+  .ds-sidebar-ws-section-toggle,
+  .ds-sidebar-ws-item,
+  .ds-workspace-picker :is(button, input, textarea, select, a[href]),
+  .ds-shell-settings :is(button, input, textarea, select),
+  .ds-skills-panel :is(button, input),
+  .ds-apply-panel :is(button, input, [tabindex]),
+  .ds-diff-view button,
+  .ds-diff-preview button,
+  .ds-command-palette :is(button, input),
+  .ds-qcard :is(button, input, textarea),
+  .ds-shell-card :is(button, input),
+  .ds-permission-popup button,
+  .ds-path-recovery-dialog button,
+  .ds-console-errors-panel button,
+  .ds-token-meter__popup button,
+  .ds-context-usage__popover button,
+  .ds-context-usage-popover button
+):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+/* Shared entrance animation for floating surfaces. */
 @keyframes ds-pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-[data-ds-anim="in"] {
-  animation: ds-pop-in 0.16s var(--ds-ease) both;
+@keyframes ds-page-enter {
+  from { opacity: 0.82; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Reduced-motion users get the end state immediately, no animation. */
+@keyframes ds-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+[data-ds-anim="in"] {
+  animation: ds-pop-in var(--ds-dur-fast) var(--ds-ease) both;
+}
+
+/* Paused chats hide injected surfaces while preserving DOM nodes for clean resume. */
+html[data-ds-extension-paused="1"] :is(
+  .ds-file-badge,
+  .ds-turn-export-btn,
+  .ds-token-badge,
+  .ds-diff-banner-group,
+  .ds-skills-panel,
+  .ds-command-palette,
+  .ds-cmd-autocomplete,
+  .ds-workspace-picker,
+  .ds-workspace-picker__overlay,
+  .ds-shell-settings,
+  .ds-shell-settings__overlay,
+  .ds-shell-card,
+  .ds-qcard,
+  .ds-question-card,
+  .ds-token-meter__popup,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover,
+  .ds-permission-popup,
+  .ds-permission-popup-overlay,
+  .ds-mode-toggle-button,
+  .ds-skills-toggle-button,
+  .ds-workspace-toggle-button,
+  .ds-shell-toggle-button,
+  .ds-token-meter,
+  .ds-chat-context-usage
+) {
+  display: none !important;
+}
+
+/* Keep the confirmation banner visible after /extension off or /extension on. */
+html[data-ds-extension-paused="1"] .ds-composer-banner {
+  display: block !important;
+}
+
+/* Honor reduced-motion preferences once for all extension surfaces. */
 @media (prefers-reduced-motion: reduce) {
-  [data-ds-anim="in"] {
-    animation: none;
+  [data-ds-anim="in"],
+  .ds-workspace-picker,
+  .ds-workspace-picker__overlay,
+  .ds-shell-settings,
+  .ds-shell-settings__overlay,
+  .ds-path-recovery-overlay,
+  .ds-diff-preview-overlay,
+  .ds-diff-preview,
+  .ds-console-errors-overlay,
+  .ds-console-errors-panel,
+  .ds-console-errors__entry,
+  .ds-context-usage__popover,
+  .ds-apply-panel__toast {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  :is(
+    .ds-mode-toggle-button,
+    .ds-skills-toggle-button,
+    .ds-workspace-toggle-button,
+    .ds-shell-toggle-button,
+    .ds-extension-toggle-button,
+    .ds-console-errors-button,
+    .ds-token-meter,
+    .ds-chat-context-usage,
+    .ds-turn-export-btn,
+    .ds-workspace-picker *,
+    .ds-shell-settings *,
+    .ds-skills-panel *,
+    .ds-apply-panel *,
+    .ds-diff-view *,
+    .ds-qcard *,
+    .ds-shell-card *
+  ) {
+    transition-duration: 0ms !important;
   }
 }

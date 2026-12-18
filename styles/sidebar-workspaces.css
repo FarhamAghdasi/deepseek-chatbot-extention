@@ -1,15 +1,11 @@
-/* Injected "Workspaces" section above the date groups in the sidebar.
-   Uses DeepSeek's design-system CSS variables when they exist and falls
-   back to fixed colors otherwise, so it tracks the page theme. */
+/* =========================================================================
+   Injected "Workspaces" section inside DeepSeek's sidebar.
+   ========================================================================= */
 
-/* The section is prepended inside the sidebar's scroll container, right
-   under the list-control button that sits above it. The top margin plus a
-   faint divider keeps the Workspaces header from crowding that control. */
 .ds-sidebar-ws-section {
-  margin: 10px 0 8px 0;
-  padding: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-  padding-top: 6px;
+  margin: 10px 0 8px;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--ds-sep);
 }
 
 .ds-sidebar-ws-section-title {
@@ -20,47 +16,55 @@
   padding: 8px 12px 4px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--dsw-alias-text-secondary, rgba(15, 17, 20, 0.45));
+  color: var(--dsw-alias-text-secondary, var(--ds-text-muted));
 }
 
-.ds-sidebar-ws-section-toggle {
+.ds-sidebar-ws-section-toggle,
+.ds-sidebar-ws-manage,
+.ds-sidebar-ws-toggle {
   flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-}
-.ds-sidebar-ws-section-toggle:hover { background: rgba(0, 0, 0, 0.06); }
-.ds-sidebar-ws-section--collapsed .ds-sidebar-ws-group { display: none; }
-
-.ds-sidebar-ws-manage {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-xs);
   background: transparent;
   color: inherit;
   font-size: 12px;
   line-height: 1;
-  cursor: pointer;
 }
 
-.ds-sidebar-ws-manage:hover {
-  background: rgba(0, 0, 0, 0.06);
+.ds-sidebar-ws-section-toggle:hover,
+.ds-sidebar-ws-manage:hover,
+.ds-sidebar-ws-toggle:hover {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-hover);
+}
+
+.ds-sidebar-ws-view {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.ds-sidebar-ws-view:hover {
+  border-color: var(--ds-accent-line);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-hover);
+}
+
+.ds-sidebar-ws-section--collapsed .ds-sidebar-ws-group {
+  display: none;
 }
 
 .ds-sidebar-ws-group {
-  margin: 0 0 2px 0;
+  margin: 0 0 2px;
 }
 
 .ds-sidebar-ws-header {
@@ -70,7 +74,7 @@
   padding: 4px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--dsw-alias-text-primary, rgb(15, 17, 20));
+  color: var(--dsw-alias-text-primary, var(--ds-text));
   user-select: none;
 }
 
@@ -80,24 +84,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ds-sidebar-ws-toggle {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--dsw-alias-text-secondary, rgba(15, 17, 20, 0.5));
-  font-size: 10px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.ds-sidebar-ws-toggle:hover {
-  background: rgba(0, 0, 0, 0.06);
 }
 
 .ds-sidebar-ws-list {
@@ -113,55 +99,26 @@
   display: block;
   margin: 0 6px;
   padding: 6px 8px 6px 24px;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   font-size: 13px;
-  color: var(--dsw-alias-text-primary, rgba(15, 17, 20, 0.85));
+  color: var(--dsw-alias-text-primary, var(--ds-text));
   text-decoration: none;
-  cursor: pointer;
   overflow: hidden;
+  transition: background-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .ds-sidebar-ws-item:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--ds-hover);
 }
 
 .ds-sidebar-ws-item--active {
-  background: rgba(59, 130, 246, 0.12);
-  color: rgb(37, 99, 235);
-  font-weight: 500;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-hover);
+  font-weight: 550;
 }
 
 .ds-sidebar-ws-item-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (prefers-color-scheme: dark) {
-  .ds-sidebar-ws-section {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
-  .ds-sidebar-ws-section-title {
-    color: var(--dsw-alias-text-secondary, rgba(230, 232, 235, 0.5));
-  }
-  .ds-sidebar-ws-header {
-    color: var(--dsw-alias-text-primary, rgb(230, 232, 235));
-  }
-  .ds-sidebar-ws-toggle {
-    color: var(--dsw-alias-text-secondary, rgba(230, 232, 235, 0.55));
-  }
-  .ds-sidebar-ws-manage:hover,
-  .ds-sidebar-ws-toggle:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .ds-sidebar-ws-item {
-    color: var(--dsw-alias-text-primary, rgba(230, 232, 235, 0.85));
-  }
-  .ds-sidebar-ws-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .ds-sidebar-ws-item--active {
-    background: rgba(59, 130, 246, 0.25);
-    color: rgb(147, 197, 253);
-  }
 }

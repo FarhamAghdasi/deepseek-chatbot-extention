@@ -78,9 +78,8 @@
         "styles/shell.css",
         "styles/workspace-picker.css",
         "styles/sidebar-workspaces.css",
-        "styles/glass-ui.css",
         "styles/console-errors.css",
-        "styles/appearance-system.css"
+        "styles/host-theme.css"
       ],
       "run_at": "document_idle",
       "all_frames": false
