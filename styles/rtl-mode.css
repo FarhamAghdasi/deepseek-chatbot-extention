@@ -1,0 +1,75 @@
+/* =========================================================================
+   Content-scoped RTL mode (html[data-ds-rtl-mode="1"]).
+   Never flips UI chrome, buttons, icons, sidebar layout, or the message rail.
+   Applies first-strong directionality only to:
+     - user messages (.fbb737a4)
+     - AI markdown content (.ds-markdown)
+     - composer textarea & auto-height mirror (._27c9245, .b13855df)
+     - chat titles stamped with data-ds-rtl-title="1"
+   Code blocks, inline code, diffs, shell cards, and math stay strictly LTR.
+   ========================================================================= */
+
+/* User messages */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .fbb737a4 {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* AI responses and thinking blocks */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Adjust list & blockquote chrome only on blocks marked dir="rtl" by lib/rtl-mode.js */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="rtl"] {
+  padding-left: 0;
+  padding-right: 1.5em;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote[dir="rtl"] {
+  border-left: 0;
+  border-right: 3px solid var(--ds-border-strong);
+  padding-left: 0;
+  padding-right: 12px;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown table[dir="rtl"] :is(th, td) {
+  text-align: start;
+}
+
+/* Composer input and its auto-height mirror */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) :is(textarea._27c9245, textarea[class*="27c9245"], .b13855df) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Chat titles (top header and sidebar history inner text nodes only) */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-title="1"] {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Strict LTR isolation for code, paths, diffs, shell cards, and math */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) :is(
+  .md-code-block,
+  pre,
+  code,
+  kbd,
+  samp,
+  .ds-markdown-math,
+  .katex,
+  .katex-display,
+  .ds-diff-view,
+  .ds-shell-card,
+  .ds-question-card
+) {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: left !important;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(pre, code, kbd, samp) {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
