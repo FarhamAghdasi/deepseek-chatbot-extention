@@ -33,6 +33,17 @@
         "https://chat.deepseek.com/*"
       ],
       "js": [
+        "lib/rail-history-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
         "lib/core.js",
         "lib/appearance.js",
         "lib/console-monitor.js",
@@ -50,6 +61,7 @@
         "lib/context-saver.js",
         "lib/token-meter.js",
         "lib/turn-exporter.js",
+        "lib/chat-rail.js",
         "lib/question-card.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
@@ -79,6 +91,7 @@
         "styles/workspace-picker.css",
         "styles/sidebar-workspaces.css",
         "styles/console-errors.css",
+        "styles/chat-rail.css",
         "styles/host-theme.css"
       ],
       "run_at": "document_idle",

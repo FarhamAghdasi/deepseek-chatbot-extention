@@ -252,23 +252,8 @@ html:not([data-ds-extension-paused="1"]) ._546d736:hover {
   background-color: var(--ds-surface-sunk);
 }
 
-/* Keep DeepSeek's right-side message minimap ticks inside its rounded card
-   without clipping any hover preview tooltip outside the rail. */
-html:not([data-ds-extension-paused="1"]) ._189b4a0 {
-  padding-block: 8px;
-  box-sizing: border-box;
-  border-radius: var(--ds-radius-lg);
-}
-
-html:not([data-ds-extension-paused="1"]) ._189b4a0 ._6ffc3c9 {
-  height: calc(100% + 12px);
-  max-height: calc(100% + 12px);
-  border-radius: var(--ds-radius-lg);
-  background-color: var(--ds-surface);
-  border: 1px solid var(--ds-border);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
+/* Native right-side minimap (._189b4a0) is replaced by styles/chat-rail.css while active
+   and left untouched when the extension is paused. */
 
 /* Keep DeepSeek's secondary "..." fade color and match its right corners to the row radius. */
 html:not([data-ds-extension-paused="1"]) ._546d736 ._254829d {

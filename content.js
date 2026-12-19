@@ -28,6 +28,7 @@
       ["TokenMeter", "lib/token-meter.js"],
       ["QuestionCard", "lib/question-card.js"],
       ["TurnExporter", "lib/turn-exporter.js"],
+      ["ChatRail", "lib/chat-rail.js"],
       ["WorkspacePicker", "lib/workspace-picker.js"],
       ["SidebarWorkspaces", "lib/sidebar-workspaces.js"],
       ["ShellConfig", "lib/shell-config.js"],
@@ -187,6 +188,7 @@
       if (DS.WorkspacePicker && typeof DS.WorkspacePicker.close === "function") DS.WorkspacePicker.close();
       if (DS.ShellSettings && typeof DS.ShellSettings.close === "function") DS.ShellSettings.close();
       if (DS.SidebarWorkspaces && typeof DS.SidebarWorkspaces.setEnabled === "function") DS.SidebarWorkspaces.setEnabled(false);
+      if (DS.ChatRail && typeof DS.ChatRail.setEnabled === "function") DS.ChatRail.setEnabled(false);
       if (typeof DS.closeComposerAutocomplete === "function") DS.closeComposerAutocomplete();
       return;
     }
@@ -194,6 +196,9 @@
     if (DS.DiffRenderer) DS.DiffRenderer.processAll();
     if (DS.FileTracker) DS.FileTracker.scanAll();
     if (DS.TurnExporter) DS.TurnExporter.scan();
+    if (DS.ChatRail) {
+      DS.ChatRail.setEnabled(true);
+    }
     if (DS.QuestionCard) DS.QuestionCard.processAll();
     if (DS.ShellCard) DS.ShellCard.processAll();
     // Let the panel's own signature check skip no-op renders. Forcing a full

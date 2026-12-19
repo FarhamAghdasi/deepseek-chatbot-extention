@@ -1,0 +1,530 @@
+/* =========================================================================
+   Right-side conversation message rail (replaces DeepSeek's native minimap).
+   Supports three switchable variants controlled via html[data-ds-rail-style]:
+     - "ruler"      (C · Edge ruler, default)
+     - "peek"       (A · Peek rail)
+     - "expandable" (B · Expandable list)
+   ========================================================================= */
+
+/* Keep DeepSeek's native minimap mounted (non-display:none) so its full turn
+   list, active ._19d617c state, and virtual-list jump handlers stay live. */
+html:not([data-ds-extension-paused="1"]) ._189b4a0 {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-ds-extension-paused="1"] .ds-chat-rail {
+  display: none !important;
+}
+
+.ds-rail-turn-flash {
+  border-color: var(--ds-accent-line) !important;
+  box-shadow: 0 0 0 2px var(--ds-accent-soft) !important;
+  transition: border-color var(--ds-dur-fast) var(--ds-ease),
+    box-shadow var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-chat-rail {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  font-family: var(--ds-font-sans);
+  color: var(--ds-text);
+  user-select: none;
+}
+
+.ds-chat-rail[hidden] {
+  display: none;
+}
+
+.ds-chat-rail button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ds-chat-rail button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+body.rtl .ds-chat-rail {
+  left: 16px;
+  right: auto;
+}
+
+/* Hide inactive variants */
+.ds-rail-a,
+.ds-rail-b,
+.ds-rail-c {
+  display: none;
+}
+
+html:not([data-ds-rail-style]) .ds-rail-c,
+html[data-ds-rail-style="ruler"] .ds-rail-c {
+  display: flex;
+}
+
+html[data-ds-rail-style="peek"] .ds-rail-a {
+  display: flex;
+}
+
+html[data-ds-rail-style="expandable"] .ds-rail-b {
+  display: flex;
+}
+
+/* --- Shared peek card (Variants A and C) --- */
+.ds-rail-peek {
+  position: absolute;
+  right: 44px;
+  width: 268px;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-raised);
+  box-shadow: var(--ds-shadow-float);
+  color: var(--ds-text);
+  text-align: start;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(4px);
+  transition: opacity var(--ds-dur-fast) var(--ds-ease),
+    transform var(--ds-dur-fast) var(--ds-ease);
+}
+
+/* Invisible hover bridge so moving from a tick to the Pin button keeps it open. */
+.ds-rail-peek::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -14px;
+  width: 16px;
+}
+
+.ds-rail-c .ds-rail-peek {
+  right: 22px;
+}
+
+body.rtl .ds-rail-peek {
+  left: 44px;
+  right: auto;
+  transform: translateX(-4px);
+}
+
+body.rtl .ds-rail-peek::before {
+  left: -14px;
+  right: auto;
+}
+
+body.rtl .ds-rail-c .ds-rail-peek {
+  left: 22px;
+  right: auto;
+}
+
+.ds-rail-peek.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.ds-rail-peek__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font: 600 11px var(--ds-font-mono);
+  color: var(--ds-text-muted);
+}
+
+.ds-rail-peek__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-rail-peek__tag {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font: 600 11px var(--ds-font-mono);
+}
+
+.ds-rail-peek__tag--diff {
+  background: var(--ds-ok-soft);
+  color: var(--ds-ok);
+}
+
+.ds-rail-peek__tag--err {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.ds-rail-peek__star {
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-sunk);
+  border-radius: var(--ds-radius-xs);
+  padding: 1px 6px;
+  font: 600 11px var(--ds-font-mono);
+  color: var(--ds-text-muted);
+  transition: border-color var(--ds-dur-fast) var(--ds-ease),
+    color var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-rail-peek__star:hover {
+  border-color: var(--ds-border-strong);
+  color: var(--ds-text);
+}
+
+.ds-rail-peek__star.is-starred {
+  border-color: var(--ds-warn-line);
+  color: var(--ds-warn);
+  background: var(--ds-warn-soft);
+}
+
+.ds-rail-peek__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ds-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  unicode-bidi: plaintext;
+}
+
+/* --- Variant A: Peek Rail --- */
+.ds-rail-a {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  width: 34px;
+  max-height: min(320px, calc(100vh - 180px));
+  padding: 10px 0;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+
+.ds-rail-a__scroll {
+  width: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+
+.ds-rail-a__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-rail-tick {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ds-rail-tick__line {
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-border-strong);
+  transition: width var(--ds-dur-fast) var(--ds-ease),
+    background-color var(--ds-dur-fast) var(--ds-ease),
+    height var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-rail-tick:hover .ds-rail-tick__line,
+.ds-rail-tick:focus-visible .ds-rail-tick__line {
+  width: 20px;
+  background: var(--ds-text);
+}
+
+.ds-rail-tick.has-diff .ds-rail-tick__line {
+  background: var(--ds-ok);
+}
+
+.ds-rail-tick.has-err .ds-rail-tick__line {
+  background: var(--ds-danger);
+}
+
+.ds-rail-tick[aria-current="location"] .ds-rail-tick__line {
+  width: 20px;
+  height: 3px;
+  background: var(--ds-accent);
+}
+
+.ds-rail-tick.is-starred::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ds-warn-line);
+}
+
+body.rtl .ds-rail-tick.is-starred::after {
+  left: 3px;
+  right: auto;
+}
+
+/* --- Variant B: Expandable List --- */
+.ds-rail-b {
+  position: relative;
+  width: 34px;
+  max-height: min(340px, calc(100vh - 180px));
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  overflow: hidden;
+  flex-direction: column;
+  transition: width var(--ds-dur-med) var(--ds-ease),
+    border-color var(--ds-dur-med) var(--ds-ease),
+    box-shadow var(--ds-dur-med) var(--ds-ease);
+}
+
+.ds-rail-b:hover,
+.ds-rail-b:focus-within {
+  width: 276px;
+  border-color: var(--ds-border-strong);
+  box-shadow: var(--ds-shadow-float);
+}
+
+.ds-rail-b__scroll {
+  overflow-y: auto;
+  padding: 10px 0;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.ds-rail-b__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-rail-b:hover .ds-rail-b__scroll,
+.ds-rail-b:focus-within .ds-rail-b__scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-border-strong) transparent;
+}
+
+.ds-rail-b:hover .ds-rail-b__scroll::-webkit-scrollbar,
+.ds-rail-b:focus-within .ds-rail-b__scroll::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.ds-rail-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  min-height: 24px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  transition: background-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-rail-b:hover .ds-rail-row,
+.ds-rail-b:focus-within .ds-rail-row {
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.ds-rail-row:hover {
+  background: var(--ds-hover);
+}
+
+.ds-rail-row[aria-current="location"] {
+  background: var(--ds-accent-soft);
+}
+
+.ds-rail-row__text {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ds-text-muted);
+  unicode-bidi: plaintext;
+}
+
+.ds-rail-b:hover .ds-rail-row__text,
+.ds-rail-b:focus-within .ds-rail-row__text {
+  display: block;
+}
+
+.ds-rail-row[aria-current="location"] .ds-rail-row__text {
+  color: var(--ds-accent);
+  font-weight: 600;
+}
+
+.ds-rail-row__tick {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-border-strong);
+}
+
+.ds-rail-row.has-diff .ds-rail-row__tick {
+  background: var(--ds-ok);
+}
+
+.ds-rail-row.has-err .ds-rail-row__tick {
+  background: var(--ds-danger);
+}
+
+.ds-rail-row[aria-current="location"] .ds-rail-row__tick {
+  width: 16px;
+  height: 3px;
+  background: var(--ds-accent);
+}
+
+.ds-rail-row__star {
+  display: none;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--ds-warn-line);
+}
+
+.ds-rail-b:hover .ds-rail-row.is-starred .ds-rail-row__star,
+.ds-rail-b:focus-within .ds-rail-row.is-starred .ds-rail-row__star {
+  display: inline;
+}
+
+/* --- Variant C: Edge Ruler (Default) --- */
+.ds-rail-c {
+  position: relative;
+  width: 14px;
+  height: min(320px, calc(100vh - 180px));
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+}
+
+.ds-rail-c::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: var(--ds-border);
+  border-radius: 2px;
+}
+
+.ds-rail-c__scroll {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.ds-rail-c__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-rail-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ds-rail-dot::after {
+  content: "";
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ds-border-strong);
+  transition: transform var(--ds-dur-fast) var(--ds-ease),
+    background-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+.ds-rail-dot:hover::after,
+.ds-rail-dot:focus-visible::after {
+  transform: scaleX(1.5);
+  background: var(--ds-text);
+}
+
+.ds-rail-dot.has-diff::after {
+  background: var(--ds-ok);
+}
+
+.ds-rail-dot.has-err::after {
+  background: var(--ds-danger);
+}
+
+.ds-rail-dot.is-starred::after {
+  background: var(--ds-warn-line);
+}
+
+.ds-rail-dot[aria-current="location"]::after {
+  width: 14px;
+  height: 4px;
+  background: var(--ds-accent);
+}
+
+/* --- Small screens: avoid overlapping narrow chat content --- */
+@media (max-width: 720px) {
+  .ds-chat-rail {
+    right: 6px;
+  }
+
+  body.rtl .ds-chat-rail {
+    left: 6px;
+    right: auto;
+  }
+
+  .ds-rail-peek {
+    width: min(240px, calc(100vw - 64px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-chat-rail *,
+  .ds-rail-turn-flash {
+    transition-duration: 0ms !important;
+  }
+}
