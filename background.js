@@ -4,6 +4,34 @@
 // One-shot sendNativeMessage keeps the bridge stateless across SW restarts.
 
 const HOST_NAME = "com.ds_mode.shell";
+const notificationTargets = new Map();
+
+if (chrome.notifications && chrome.notifications.onClicked) {
+  chrome.notifications.onClicked.addListener((id) => {
+    const target = notificationTargets.get(id);
+    if (!target) return;
+    notificationTargets.delete(id);
+    if (chrome.windows && target.windowId != null) {
+      chrome.windows.update(target.windowId, { focused: true }, () => {
+        void chrome.runtime.lastError;
+      });
+    }
+    if (chrome.tabs && target.tabId != null) {
+      chrome.tabs.update(target.tabId, { active: true }, () => {
+        void chrome.runtime.lastError;
+      });
+    }
+    chrome.notifications.clear(id, () => {
+      void chrome.runtime.lastError;
+    });
+  });
+}
+
+if (chrome.notifications && chrome.notifications.onClosed) {
+  chrome.notifications.onClosed.addListener((id) => {
+    notificationTargets.delete(id);
+  });
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
@@ -53,18 +81,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === "ds-notify") {
     try {
-      const tabId = sender && sender.tab ? sender.tab.id : 0;
-      const id = "ds-" + (tabId || 0) + "-" + Date.now();
-      chrome.notifications.create(
-        id,
-        {
-          type: "basic",
-          iconUrl: chrome.runtime.getURL("icon/icon128.png"),
-          title: "DeepSeek \u2014 " + (msg.title || "Notification"),
-          message: msg.body || "",
-          priority: typeof msg.priority === "number" ? msg.priority : 0,
-        },
-        () => {
+      const tabId = sender && sender.tab ? sender.tab.id : null;
+      const windowId = sender && sender.tab ? sender.tab.windowId : null;
+      const safeTag = msg.tag ? String(msg.tag).replace(/[^a-z0-9_-]/gi, "").slice(0, 32) : "";
+      const id = safeTag
+        ? "ds-" + (tabId || 0) + "-" + safeTag
+        : "ds-" + (tabId || 0) + "-" + Date.now();
+      const createOpts = {
+        type: "basic",
+        iconUrl: chrome.runtime.getURL("icon/icon128.png"),
+        title: "DeepSeek - " + (msg.title || "Notification"),
+        message: msg.body || "",
+        priority: typeof msg.priority === "number" ? msg.priority : 0,
+        requireInteraction: !!msg.requireInteraction,
+      };
+      // Clear matching prior notification so replacing the same tag raises cleanly.
+      const issue = () => {
+        chrome.notifications.create(id, createOpts, () => {
           const err = chrome.runtime.lastError;
           if (err) {
             console.error(
@@ -77,10 +110,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               error: err.message || "Notification create failed.",
             });
           } else {
+            if (tabId != null) notificationTargets.set(id, { tabId, windowId });
             sendResponse({ ok: true, id });
           }
-        }
-      );
+        });
+      };
+      if (safeTag) {
+        chrome.notifications.clear(id, () => {
+          void chrome.runtime.lastError;
+          issue();
+        });
+      } else {
+        issue();
+      }
     } catch (err) {
       sendResponse({
         ok: false,

@@ -1,70 +1,63 @@
 /* =========================================================================
-   Per-response export button
+   Per-response export button and token estimate badge.
    ========================================================================= */
 
 .ds-turn-export-btn {
   position: absolute;
   top: 8px;
   right: 8px;
-  z-index: 5;
+  z-index: var(--ds-z-inline);
+  min-height: 26px;
   padding: 3px 9px;
   font-size: 11px;
-  font-family: system-ui, -apple-system, sans-serif;
   font-weight: 500;
-  line-height: 1.4;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: #ffffff;
-  color: rgb(15, 17, 20);
-  cursor: pointer;
+  line-height: 1.3;
+  border-radius: var(--ds-radius-xs);
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-surface);
+  color: var(--ds-text);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.12s ease, background 0.12s ease;
+  transition: opacity var(--ds-dur-fast) var(--ds-ease),
+    background-color var(--ds-dur-fast) var(--ds-ease),
+    border-color var(--ds-dur-fast) var(--ds-ease);
   user-select: none;
 }
 
-/* Reveal on hover of the message the button belongs to. */
+/* Reveal on message hover, keyboard focus, or touch-only devices. */
 [data-ds-export-injected="1"]:hover > .ds-turn-export-btn,
+[data-ds-export-injected="1"]:focus-within > .ds-turn-export-btn,
 .ds-turn-export-btn:focus-visible {
-  opacity: 0.95;
+  opacity: 1;
   pointer-events: auto;
 }
-.ds-turn-export-btn:hover {
-  background: rgba(0, 0, 0, 0.04);
-}
-.ds-turn-export-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+
+@media (hover: none) {
+  [data-ds-export-injected="1"] > .ds-turn-export-btn {
+    opacity: 0.92;
+    pointer-events: auto;
+  }
 }
 
-/* Per-response token estimate badge, placed in the action row. */
+.ds-turn-export-btn:hover:not(:disabled) {
+  background: var(--ds-surface-sunk);
+  border-color: var(--ds-accent-line);
+}
+
+/* Per-response token estimate badge placed in the action row. */
 .ds-token-badge {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 8px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.04);
-  color: rgba(15, 17, 20, 0.55);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 0 7px;
+  border-radius: var(--ds-radius-xs);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-sunk);
+  color: var(--ds-text-on-sunk);
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 500;
   user-select: none;
   white-space: nowrap;
-}
-
-/* --- Dark mode --- */
-@media (prefers-color-scheme: dark) {
-  .ds-turn-export-btn {
-    background: #1e1f22;
-    color: rgb(230, 232, 235);
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-  .ds-turn-export-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .ds-token-badge {
-    background: rgba(255, 255, 255, 0.06);
-    color: rgba(230, 232, 235, 0.55);
-  }
 }
