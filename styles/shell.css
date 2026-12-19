@@ -1272,3 +1272,14 @@ html[data-ds-extension-style="instrument"] .ds-order-chip__name {
   font-family: var(--ds-font-mono);
   font-weight: 600;
 }
+
+/* Character visuals toggle in appearance settings */
+.ds-character-visuals-setting {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-sep, rgba(0, 0, 0, 0.08));
+}
+
+.ds-character-visuals-setting .ds-shell-settings__switch {
+  margin-top: 10px;
+}

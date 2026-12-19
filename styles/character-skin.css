@@ -1,0 +1,278 @@
+/**
+ * Floating character switcher widget: two circular portraits pinned to the
+ * bottom-left corner. Clicking one switches to that character's style.
+ */
+
+.ds-character-widget {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: var(--ds-z-popover, 2147483600);
+  pointer-events: none;
+  font-family: var(--ds-font-sans, system-ui, sans-serif);
+}
+
+.ds-character-widget > * {
+  pointer-events: auto;
+}
+
+html[data-ds-extension-paused="1"] .ds-character-widget,
+html[data-ds-character-visuals="off"] .ds-character-widget {
+  display: none !important;
+}
+
+.ds-character-widget__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+  background: var(--ds-surface, rgba(255, 255, 255, 0.92));
+  border: 1px solid var(--ds-border, rgba(0, 0, 0, 0.12));
+  box-shadow: var(--ds-shadow-float, 0 12px 32px rgba(0, 0, 0, 0.2));
+  backdrop-filter: blur(8px);
+}
+
+.ds-character-widget__portrait {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  display: block;
+  transition: transform 140ms var(--ds-ease, ease),
+    box-shadow 180ms var(--ds-ease, ease),
+    border-color 180ms var(--ds-ease, ease);
+}
+
+.ds-character-widget__portrait svg,
+.ds-character-widget__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Character image swapped in place of the DeepSeek sidebar logo. */
+.ds-character-logo {
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* Inline portrait + name + short quote used inside div.e066abb8. */
+.ds-character-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 32px;
+  max-height: 32px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.ds-character-logo-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--ds-accent, #0f6b5f);
+  box-shadow: 0 0 8px var(--ds-accent, #0f6b5f);
+}
+
+.ds-character-logo-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.05;
+  justify-content: center;
+}
+
+.ds-character-logo-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ds-accent, #0f6b5f);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-character-logo-quote {
+  font-size: 10px;
+  line-height: 1.05;
+  color: var(--ds-text-muted, #53595f);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+  margin-top: 1px;
+}
+
+.ds-character-widget__portrait:hover {
+  transform: scale(1.06);
+}
+
+.ds-character-widget__portrait:focus-visible {
+  outline: 2px solid var(--ds-accent, #0f6b5f);
+  outline-offset: 2px;
+}
+
+.ds-character-widget__portrait.is-active {
+  border-color: var(--ds-accent, #0f6b5f);
+  box-shadow: 0 0 0 3px var(--ds-accent-soft, rgba(15, 107, 95, 0.18));
+}
+
+/* Character-specific aura rings so the active portrait feels special. */
+.ds-character-widget[data-active="rias"]
+  .ds-character-widget__portrait[data-character="rias"].is-active {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.35), 0 0 18px 3px rgba(225, 29, 72, 0.55);
+}
+
+.ds-character-widget[data-active="marin"]
+  .ds-character-widget__portrait[data-character="marin"].is-active {
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.35), 0 0 18px 3px rgba(244, 114, 182, 0.55);
+}
+
+.ds-character-widget__bubble {
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--ds-surface-raised, #ffffff);
+  color: var(--ds-text, #1e2022);
+  border: 1px solid var(--ds-border, rgba(0, 0, 0, 0.12));
+  box-shadow: var(--ds-shadow-float, 0 12px 32px rgba(0, 0, 0, 0.2));
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms var(--ds-ease, ease),
+    transform 180ms var(--ds-ease, ease);
+  pointer-events: none;
+}
+
+.ds-character-widget__bubble.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Lightweight "thinking" character indicator ---
+   Hidden state is `display: none`, so there is zero compositor work while
+   the model is idle or streaming. Animation only runs during the reasoning
+   phase, driven by `ds:generation-state` with `detail.thinking`. */
+.ds-character-walker {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--ds-surface-raised, #ffffff);
+  border: 1px solid var(--ds-accent-line, #0f6b5f);
+  box-shadow: var(--ds-shadow-float, 0 12px 32px rgba(0, 0, 0, 0.2));
+  z-index: var(--ds-z-popover, 2147483600);
+  font-family: var(--ds-font-sans, system-ui, sans-serif);
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.ds-character-walker[data-visible="1"] {
+  display: flex;
+}
+
+html[data-ds-extension-paused="1"] .ds-character-walker,
+html[data-ds-character-visuals="off"] .ds-character-walker {
+  display: none !important;
+}
+
+.ds-character-walker__track {
+  position: relative;
+  width: 110px;
+  height: 30px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ds-character-walker__portrait {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ds-accent, #0f6b5f);
+  background: var(--ds-accent-soft, #e5f0ee);
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  animation: ds-character-walk 2s linear infinite alternate;
+  animation-play-state: paused;
+}
+
+.ds-character-walker[data-visible="1"] .ds-character-walker__portrait {
+  animation-play-state: running;
+}
+
+.ds-character-walker__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ds-character-walker__initial {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-accent-ink, #ffffff);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ds-character-walker__portrait.is-fallback .ds-character-walker__img {
+  display: none;
+}
+
+.ds-character-walker__portrait.is-fallback .ds-character-walker__initial {
+  display: flex;
+}
+
+.ds-character-walker__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-accent, #0f6b5f);
+  white-space: nowrap;
+}
+
+@keyframes ds-character-walk {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(40px, -2px, 0); }
+  100% { transform: translate3d(80px, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-character-widget__portrait,
+  .ds-character-widget__bubble {
+    transition: none;
+  }
+  .ds-character-walker__portrait {
+    animation: none;
+  }
+}
