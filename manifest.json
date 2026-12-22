@@ -62,6 +62,7 @@
         "lib/token-meter.js",
         "lib/turn-exporter.js",
         "lib/chat-rail.js",
+        "lib/rtl-mode.js",
         "lib/question-card.js",
         "lib/apply-panel.js",
         "lib/mode-button.js",
@@ -92,6 +93,7 @@
         "styles/sidebar-workspaces.css",
         "styles/console-errors.css",
         "styles/chat-rail.css",
+        "styles/rtl-mode.css",
         "styles/host-theme.css"
       ],
       "run_at": "document_idle",

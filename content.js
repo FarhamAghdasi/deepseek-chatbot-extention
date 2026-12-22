@@ -29,6 +29,7 @@
       ["QuestionCard", "lib/question-card.js"],
       ["TurnExporter", "lib/turn-exporter.js"],
       ["ChatRail", "lib/chat-rail.js"],
+      ["RtlMode", "lib/rtl-mode.js"],
       ["WorkspacePicker", "lib/workspace-picker.js"],
       ["SidebarWorkspaces", "lib/sidebar-workspaces.js"],
       ["ShellConfig", "lib/shell-config.js"],
@@ -189,6 +190,7 @@
       if (DS.ShellSettings && typeof DS.ShellSettings.close === "function") DS.ShellSettings.close();
       if (DS.SidebarWorkspaces && typeof DS.SidebarWorkspaces.setEnabled === "function") DS.SidebarWorkspaces.setEnabled(false);
       if (DS.ChatRail && typeof DS.ChatRail.setEnabled === "function") DS.ChatRail.setEnabled(false);
+      if (DS.RtlMode && typeof DS.RtlMode.setEnabled === "function") DS.RtlMode.setEnabled(false);
       if (typeof DS.closeComposerAutocomplete === "function") DS.closeComposerAutocomplete();
       return;
     }
@@ -198,6 +200,9 @@
     if (DS.TurnExporter) DS.TurnExporter.scan();
     if (DS.ChatRail) {
       DS.ChatRail.setEnabled(true);
+    }
+    if (DS.RtlMode && typeof DS.RtlMode.syncFromAppearance === "function") {
+      DS.RtlMode.syncFromAppearance();
     }
     if (DS.QuestionCard) DS.QuestionCard.processAll();
     if (DS.ShellCard) DS.ShellCard.processAll();
