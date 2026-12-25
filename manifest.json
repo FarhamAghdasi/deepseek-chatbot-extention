@@ -26,6 +26,7 @@
       "matches": ["https://chat.deepseek.com/*"],
       "js": [
         "lib/core.js",
+        "lib/character-registry.js",
         "lib/appearance.js",
         "lib/console-monitor.js",
         "lib/notifications.js",
@@ -58,11 +59,13 @@
         "lib/composer-commands.js",
         "lib/character-widget.js",
         "lib/logo-swap.js",
+        "lib/character-editor.js",
         "content.js"
       ],
       "css": [
         "styles/theme.css",
         "styles/character-skin.css",
+        "styles/character-editor.css",
         "styles/toolbar.css",
         "styles/skills-panel.css",
         "styles/diff-viewer.css",

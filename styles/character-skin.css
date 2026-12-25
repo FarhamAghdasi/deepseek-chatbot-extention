@@ -28,6 +28,7 @@ html[data-ds-character-visuals="off"] .ds-character-widget {
 .ds-character-widget__stage {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
   padding: 8px;
   border-radius: 999px;
@@ -166,6 +167,89 @@ html[data-ds-character-visuals="off"] .ds-character-widget {
 .ds-character-widget__bubble.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* "+" button at the bottom of the character stage that opens the manager. */
+.ds-character-widget__add {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ds-border-strong, #73777a);
+  background: transparent;
+  color: var(--ds-text-muted, #53595f);
+  font-family: var(--ds-font-sans, system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ds-character-widget__add:hover {
+  background: var(--ds-accent-soft, #e5f0ee);
+  border-color: var(--ds-accent, #0f6b5f);
+  color: var(--ds-accent, #0f6b5f);
+}
+
+/* Collapse / expand chevron toggle. Lives inside the stage pill so it
+   doubles as the "collapsed" widget — the pill shrinks to just this button. */
+.ds-character-widget__collapse {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--ds-border-strong, #73777a);
+  background: var(--ds-surface, #ffffff);
+  color: var(--ds-text-muted, #53595f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  flex-shrink: 0;
+}
+
+.ds-character-widget__collapse:hover {
+  background: var(--ds-accent-soft, #e5f0ee);
+  border-color: var(--ds-accent, #0f6b5f);
+  color: var(--ds-accent, #0f6b5f);
+}
+
+.ds-character-widget__collapse svg {
+  display: block;
+  transition: transform 200ms ease;
+}
+
+/* Expanded: chevron points up (click to collapse). Collapsed: points down. */
+.ds-character-widget:not([data-collapsed="1"]) .ds-character-widget__collapse svg {
+  transform: rotate(180deg);
+}
+
+/* When collapsed, hide every stage child except the collapse toggle itself
+   so the pill shrinks to a compact circle. */
+.ds-character-widget[data-collapsed="1"] .ds-character-widget__stage > *:not(.ds-character-widget__collapse) {
+  display: none;
+}
+
+/* The quote bubble hides too — there's nothing to click while collapsed. */
+.ds-character-widget[data-collapsed="1"] .ds-character-widget__bubble {
+  display: none;
+}
+
+/* Fallback style for portraits with no image (initial letter). */
+.ds-character-widget__portrait.is-fallback {
+  background: var(--ds-accent-soft, #e5f0ee);
+  color: var(--ds-accent, #0f6b5f);
+  font-family: var(--ds-font-sans, system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Cap the stage height so a long character list stays scrollable. */
+.ds-character-widget__stage {
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 /* --- Lightweight "thinking" character indicator ---
