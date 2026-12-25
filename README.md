@@ -1,12 +1,25 @@
 # DeepSeek Plan/Build Mode — v1.9.0
 
-This release rebuilds the extension appearance system, moves active-chat attachment accounting into the conversation header, adds an optional-workspace full-screen center, improves diff path recovery and shell parsing, and limits diagnostics to extension-owned errors.
+A Chrome and Firefox extension (Manifest V3) that turns the DeepSeek chat
+page into a structured coding workspace. It adds a Plan/Build mode toggle,
+a skills system, slash commands, an always-on prompt prefix, a floating
+diffs panel that applies find/replace blocks straight to a local folder, a
+chat exporter, two anime-style character themes (Rias Gremory and Marin
+Kitagawa) with girlfriend personas, and an optional native shell executor
+for running commands from approved cards.
 
-A Chrome extension (Manifest V3) that turns the DeepSeek chat page into a
-structured coding workspace. It adds a Plan/Build mode toggle, a skills
-system, slash commands, an always-on prompt prefix, a floating diffs
-panel that applies find/replace blocks straight to a local folder, and a
-chat exporter that can save whole conversations or single exchanges.
+> **New since v1.9.0**
+>
+> - Character themes + personas: *Crimson Noble (Rias)* and
+>   *Golden Cosplay (Marin)*, with matching girlfriend-style prompt blocks.
+> - Opt-in character visuals: floating portrait widget + sidebar wordmark
+>   swap.
+> - Shell execution via a native messaging host, with Chrome and Firefox
+>   installers.
+> - Firefox / Zen Browser support (separate manifest, installer, section
+>   below).
+> - Workspace path sanitization that prevents the `spawn /bin/sh ENOENT`
+>   class of failure.
 
 ## Features
 
@@ -22,6 +35,28 @@ chat exporter that can save whole conversations or single exchanges.
 - **Unified appearance system.** Extension controls and panels share a
   consistent light/dark token system, accessible focus states, responsive
   layouts, and reduced-motion support.
+- **Character themes.** Two additional appearance styles: *03 · Crimson
+  Noble (Rias Gremory)* and *04 · Golden Cosplay (Marin Kitagawa)*. Each
+  has its own light and dark palettes, radii, accent, and hover chrome.
+  Pick from the Appearance swatches or the floating widget. Switching back
+  to Editorial restores the base palette.
+- **Character personas.** While a character style is active, the prompt
+  prefix injects a `[PERSONA: …]` block that turns the model into a
+  devoted, flirty, girlfriend-style partner for Rias or Marin. The persona
+  fires in **every** mode (including Off) and re-sends automatically
+  whenever the persona text or active style changes (the prompt signature
+  includes a hash of the persona text).
+- **Character visuals (opt-in).** Off by default. When enabled from
+  Settings → Appearance → *Enable character visuals*, a floating widget
+  appears bottom-left with circular Rias and Marin portraits, and the
+  DeepSeek sidebar wordmark is swapped to a compact portrait + name +
+  short quote while a character style is active. Both honour the extension
+  pause state and the character-visuals toggle.
+- **Shell execution via native messaging host.** Approved shell cards are
+  forwarded to a locally installed Node.js host (`com.ds_mode.shell`) that
+  runs them under an allow-listed set of root folders. Works on
+  Linux / macOS with Chrome or Chromium and on Firefox 128+. See *Shell
+  execution* and *Firefox / Zen Browser* below.
 - **Extension-only diagnostics.** The diagnostics panel captures errors from
   the extension's isolated content-script world and extension-origin stack
   traces. DeepSeek page errors and resource failures are intentionally ignored. Copy one entry or all entries.
@@ -69,263 +104,35 @@ chat exporter that can save whole conversations or single exchanges.
 
 ## Installation
 
+### Chrome / Chromium / Brave / Edge
+
 1. Clone or download this repository.
-2. Open `chrome://extensions` in Chrome.
+2. Open `chrome://extensions` in your Chromium browser.
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the project root.
 5. Open `https://chat.deepseek.com/`.
 
-## Usage
+### Firefox / Zen Browser
 
-### Mode toggle
+See the [Firefox / Zen Browser](#firefox--zen-browser) section below for the
+full walkthrough. In short:
 
-The toolbar next to the message box shows a mode button that cycles
-`Off -> Plan -> Build -> Off`. The current mode is persisted in
-`localStorage`. Global rules, each mode prompt, shell instructions, and
-workspace context are tracked per chat and only re-injected when their
-signature changes; a successful composer submission is required before the
-sent state is recorded.
+1. Back up the Chrome manifest: `cp manifest.json manifest.chrome.json.bak`.
+2. Swap in the Firefox manifest: `cp manifest.firefox.json manifest.json`.
+3. Install the Firefox native host (only needed for the shell feature):
+   `python3 native-host/install-firefox.py`.
+4. In Firefox or Zen open `about:debugging#/runtime/this-firefox` and click
+   **Load Temporary Add-on…**, then pick `manifest.json`.
+5. Open `https://chat.deepseek.com/`.
 
-### Skills
+To go back to Chrome, restore `manifest.chrome.json.bak` over
+`manifest.json` and reload the extension in `chrome://extensions`.
 
-Skills live under `skills/<name>/SKILL.md` and are listed in
-`skills/index.json`. Open the Skills panel from the toolbar to enable or
-pin them. Pinned skills are automatically active across sessions. The
-first message in a chat after enabling a skill injects its full content
-inside `[SKILL: name] ... [/SKILL]` markers.
+### Shell native host (Chrome on Linux / macOS)
 
-### Current-chat attachment usage
+The shell feature needs a one-time install so Chrome can launch the native
+messaging host:
 
-The usage pill is mounted in DeepSeek's conversation title header, not beside
-DeepThink/Search. It reports attachment metadata observed in the active chat:
-file count, total size, a per-file filename/size list, and the current chat's
-rendered message count. Files from other chats are excluded, and the meter does
-not present a token-window estimate.
-
-The current browser-chat warning thresholds are based on observed upload UI
-values (50 files per chat and 100 MB per file), not an official permanent
-product guarantee. DeepSeek can change these values, so the detail view labels
-them as observed limits. They are distinct from the DeepSeek API file limits.
-
-### Slash commands
-
-Type a `/` in the composer to open the inline autocomplete. Commands are
-handled locally and never reach DeepSeek.
-
-| Command | Description |
-| --- | --- |
-| `/help` | List all registered commands. |
-| `/commit` | Snapshot the workspace, write the diff to `.ds-commit-diff.patch`, copy the commit prompt, and auto-send it. |
-| `/apply` | Apply all pending in-chat diffs to the workspace, or download patched files when no workspace is attached. |
-| `/save [fmt] [file] [@turns]` | Export the current chat or selected turns. `fmt` is `md` (default), `txt`, `json`, or `html`; `file` overrides the generated `chat-<timestamp>.<ext>` name; `@turns` filters by exchange, e.g. `@3`, `@1,3,5`, `@2-4`, `@last`, `@all`. Alias: `/export`. |
-| `/turns` | List every exchange in the current chat with its turn index and preview. Alias: `/chats`. |
-| `/snapshot save` | Save the current tree as the new baseline. |
-| `/snapshot list` | List the saved snapshots. |
-| `/snapshot restore [n]` | Restore the workspace to a snapshot (default: latest). |
-| `/snapshot clear` | Clear the baseline without touching files. |
-| `/skill <name>` | Toggle a skill on or off. |
-| `/skill on\|off <name>` | Explicitly enable or disable a skill. |
-| `/skill reload` | Reload all skills from disk. |
-| `/skills` | List every skill and its current state. |
-| `/extension on\|off\|toggle` (`/ext`) | Pause or resume the extension in this chat only. |
-| `/plan`, `/build`, `/off` | Switch the active mode. |
-
-The command palette is also reachable with `Ctrl+Shift+K`.
-
-### Diffs panel
-
-The floating panel at the bottom right collects every find/replace block
-found in the conversation and groups them by `(turn, path)`. Each row
-shows the file path, a line-count summary, and an Apply button. Click the row or
-its file details to open a full-screen preview containing all changes for that
-file in the group; a `×N` group is previewed as one combined view.
-
-- Applied patches are recorded in a per-chat persistent ledger so they do not
-  reappear as pending after a refresh.
-- **Ignore / Unignore** per row, or **Ignore All** to forget every
-  current diff and wait for new ones.
-- **New files.** A code block tagged `[FILE: path]` that has no
-  `<<<<<<< FIND / >>>>>>> REPLACE` delimiters is treated as a new file.
-  Its content is written verbatim under the given path. These rows show a
-  small `NEW` badge.
-- **Markdown files.** Any path ending in `.md` or `.markdown` is skipped
-  by the panel. DeepSeek's chat renderer mangles markdown formatting, so
-  `.md` edits are applied by hand instead of through the patch engine.
-- **Error reporting.** Failed patches (no-match or write-failed) are
-  collected into an error bar above the actions row. It offers
-  **Send to chat** (builds a correction prompt with the failing FIND
-  block and the file's current content) and **Clear**. An **Auto**
-  checkbox sends the correction automatically after a short debounce.
-- **Same-file output.** Build prompts require one `[FILE: path]` marker and one
-  fenced code block per file, with all of that file’s `FIND/REPLACE` changes
-  combined into the same block. Duplicate diffs and duplicate final code are
-  explicitly discouraged.
-- **Cross-tab.** Groups from other open DeepSeek tabs appear under
-  "Other tabs" with a per-tab badge. Apply dispatches a request to the
-  owning tab; Apply All fans out to every pending local and remote group.
-
-A workspace is optional for normal chat, Plan/Build prompts, and question cards.
-When no workspace folder is attached, project-wide path recovery and direct
-writes are unavailable; changes based on captured uploaded source files can
-still be reviewed and downloaded.
-
-### Chat export
-
-`/save` walks the current conversation and writes it out in one of four
-formats:
-
-```
-/save                     -> chat-<timestamp>.md
-/save txt                 -> chat-<timestamp>.txt
-/save json mychat.json    -> mychat.json
-/save html                -> chat-<timestamp>.html
-```
-
-The exporter prefers the attached workspace folder and writes the file
-under its root; when no folder is attached, it falls back to a browser
-download. Our own injected UI (diff views, badges, banners, the command
-palette, the per-response export button) is stripped from the output, and
-the `[FILE: path]` marker ahead of each tracked code block is preserved.
-
-Format inference: when the first argument is a known format name it is
-used as the format and the second argument (if any) becomes the filename.
-Otherwise the first argument is treated as a filename and its extension
-selects the format (defaulting to markdown).
-
-Turn-scoped export: prefix a spec with `@` to export only specific
-exchanges. Run `/turns` first to see the numbering.
-
-```
-/save @3                 -> the third exchange, markdown
-/save @1,3,5 txt         -> turns 1, 3 and 5, plain text
-/save json @2-4 out.json -> turns 2 through 4, JSON, named file
-/save @last              -> the most recent exchange
-```
-
-Every assistant message also shows a small **Export** button on hover.
-Clicking it writes just that exchange using the same formatter and file
-resolution as `/save`.
-
-### File markers
-
-Before any code block that creates or modifies a file, the model is
-instructed to emit a marker on its own line:
-
-```
-[FILE: relative/path/to/file.ext]
-```
-
-The extension hides the marker and attaches the path to the following
-code block so the diffs panel can resolve it to a real file.
-
-## Project layout
-
-```
-.
-├── manifest.json                 Chrome MV3 manifest
-├── content.js                    Bootstrap: mounts toolbar buttons, observer, boot
-├── lib/
-│   ├── core.js                   Shared namespace, config, state, storage
-│   ├── patch-engine.js           Find/replace matching strategies
-│   ├── workspace.js              File System Access API wrapper
-│   ├── workspace-snapshot.js     Snapshot, diff, restore (IndexedDB)
-│   ├── skills.js                 Skill loader
-│   ├── prompt.js                 Builds the outgoing prompt prefix
-│   ├── diff-renderer.js          Replaces find/replace blocks with a diff view
-│   ├── file-tracker.js           Detects [FILE: path] markers
-│   ├── file-interceptor.js       Captures uploaded files for offline patching
-│   ├── context-saver.js          Exports the chat as md / txt / json / html
-│   ├── token-meter.js            Current-chat attachment usage
-│   ├── turn-exporter.js          Per-response Export button
-│   ├── apply-panel.js            Floating diffs panel
-│   ├── mode-button.js            Toolbar mode toggle
-│   ├── skills-panel.js           Toolbar skills popup
-│   ├── commands.js               Slash-command registry + palette
-│   └── composer-commands.js      Composer interception and prompt injection
-├── styles/
-│   ├── toolbar.css
-│   ├── skills-panel.css
-│   ├── diff-viewer.css
-│   ├── apply-panel.css
-│   ├── command-palette.css
-│   ├── composer-banner.css
-│   └── turn-exporter.css
-├── skills/
-│   ├── index.json                List of available skills
-│   └── <name>/SKILL.md           Individual skill documents
-└── icon/
-    └── icon128.png
-```
-
-## Architecture notes
-
-All modules share a single namespace on `window.DS`. `core.js` is loaded
-first and dispatches `ds:core-ready`; `composer-commands.js` waits for
-`ds:commands-ready` before wiring up the composer listeners. Load order
-matters and is fixed in `manifest.json`.
-
-### Prompt injection
-
-`composer-commands.js` intercepts Enter key presses and send-button clicks
-on the DeepSeek composer. Non-command messages are prefixed with the
-output of `DS.Prompt.build()`, which combines:
-
-1. Any active skills not yet sent for the current chat.
-2. The global rules block (`CONFIG.GLOBAL_RULES`).
-3. The active mode prompt (`CONFIG.MODE_PROMPTS`).
-
-After the prefix is set, the message is re-sent by clicking the send
-button (with a synthetic Enter keydown as a fallback). A `bypassPrefix`
-guard prevents the re-triggered send from being intercepted again. The
-textarea value is set through the native `HTMLTextAreaElement.prototype.value`
-setter so React's controlled input picks up the change.
-
-### Patch engine
-
-`DSPatchEngine.applyPatch(content, find, replace)` tries four strategies
-in order and returns the first that succeeds:
-
-1. Exact substring match.
-2. Line-ending normalized match.
-3. Per-line comparison ignoring trailing whitespace.
-4. Per-line comparison ignoring all leading and trailing whitespace.
-
-If none match, it returns `null` and the caller surfaces the first find
-line as a diagnostic and records the failure for the correction prompt.
-
-### Snapshots
-
-Snapshots are stored in IndexedDB under the database `ds_workspace`. The
-`snapshots` store holds the current baseline per workspace folder name,
-and `snapshot_history` keeps the previous 20 baselines so the user can
-revert to an earlier state. Both text files up to 2 MB are captured;
-directories such as `node_modules`, `.git`, and `dist` are ignored.
-
-## Development
-
-There is no build step. Edit the files and reload the extension from
-`chrome://extensions`. Reload the DeepSeek tab to pick up the changes.
-
-Debugging tips:
-
-- Inspect the page console. Most modules log under the `[DS-Mode]` prefix;
-  the composer interception logs under `[DS-Inject]`.
-- `DS.setDebug(false)` silences the `[DS-Inject]` logs.
-- `DS.debugInject()` forces the prompt-prefix injection without typing.
-- `DS.testSetValue("hi")` writes to the composer and reports whether the
-  send button enables.
-- `DS.dumpComposerButtons()` lists every control in the composer bar with
-  its aria-label, testid and class.
-- Set `window.__dsDebug = true` before loading to run the patch engine's
-  self-checks.
-- `window.__dsModeExt` exposes the current mode, active skills, the
-  command registry, and the snapshot module for manual testing.
-
-## Permissions
-
-- `storage` — persists mode, pinned skills, the sent-skills delta, and
-  captured uploaded files.
-- `host_permissions: https://chat.deepseek.com/*` — required to run the
-  content scripts on the chat page.
-
-The extension does not send any network requests of its own.
+```bash
+python3 native-host/install.py
+# When prompted, paste the extension ID from chrome://extensions (32 chars)

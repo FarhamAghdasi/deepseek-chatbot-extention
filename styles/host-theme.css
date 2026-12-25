@@ -406,3 +406,16 @@ html[data-ds-extension-style="editorial"]:not([data-ds-extension-paused="1"]) ._
   font-weight: 600;
   letter-spacing: -0.015em;
 }
+
+/* Character styles reuse the editorial composer accent treatment so the host
+   send button picks up the character accent on hover. */
+html:is([data-ds-extension-style="rias"], [data-ds-extension-style="marin"]):not([data-ds-extension-paused="1"]) ._5a8ac7a {
+  background-color: var(--ds-accent-soft);
+  border-color: var(--ds-accent-line);
+  color: var(--ds-accent-hover);
+}
+
+html:is([data-ds-extension-style="rias"], [data-ds-extension-style="marin"]):not([data-ds-extension-paused="1"]) ._5a8ac7a:hover {
+  background-color: var(--ds-accent);
+  color: var(--ds-accent-ink);
+}

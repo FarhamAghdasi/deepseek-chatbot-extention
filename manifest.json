@@ -3,48 +3,30 @@
   "name": "DeepSeek Plan/Build Mode",
   "version": "1.9.0",
   "description": "Modern full-screen settings, per-chat workspace and attachment tools, safer diff recovery, shell parsing, and extension-only diagnostics for DeepSeek.",
-  "permissions": [
-    "storage",
-    "nativeMessaging",
-    "scripting",
-    "notifications"
-  ],
+  "permissions": ["storage", "nativeMessaging", "scripting", "notifications"],
   "background": {
     "service_worker": "background.js"
   },
-  "host_permissions": [
-    "https://chat.deepseek.com/*"
-  ],
+  "host_permissions": ["https://chat.deepseek.com/*"],
   "web_accessible_resources": [
     {
-      "resources": [
-        "skills/*",
-        "skills/**/*",
-        "styles/*.css"
-      ],
-      "matches": [
-        "https://chat.deepseek.com/*"
-      ]
+      "resources": ["skills/*", "skills/**/*", "styles/*.css", "assets/*"],
+      "matches": ["https://chat.deepseek.com/*"]
     }
   ],
   "content_scripts": [
     {
-      "matches": [
-        "https://chat.deepseek.com/*"
-      ],
-      "js": [
-        "lib/rail-history-hook.js"
-      ],
+      "matches": ["https://chat.deepseek.com/*"],
+      "js": ["lib/rail-history-hook.js"],
       "run_at": "document_start",
       "world": "MAIN",
       "all_frames": false
     },
     {
-      "matches": [
-        "https://chat.deepseek.com/*"
-      ],
+      "matches": ["https://chat.deepseek.com/*"],
       "js": [
         "lib/core.js",
+        "lib/character-registry.js",
         "lib/appearance.js",
         "lib/console-monitor.js",
         "lib/notifications.js",
@@ -75,10 +57,15 @@
         "lib/shell-card.js",
         "lib/commands.js",
         "lib/composer-commands.js",
+        "lib/character-widget.js",
+        "lib/logo-swap.js",
+        "lib/character-editor.js",
         "content.js"
       ],
       "css": [
         "styles/theme.css",
+        "styles/character-skin.css",
+        "styles/character-editor.css",
         "styles/toolbar.css",
         "styles/skills-panel.css",
         "styles/diff-viewer.css",

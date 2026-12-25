@@ -383,6 +383,172 @@
   }
 }
 
+/* 03 · Crimson Noble (Rias Gremory): ivory paper, deep crimson accent, noble radii. */
+:root[data-ds-extension-style="rias"] {
+  --ds-bg: #f7f1ea;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #ffffff;
+  --ds-surface-sunk: #efe3d9;
+  --ds-hover: rgba(42, 20, 22, 0.06);
+  --ds-active: rgba(42, 20, 22, 0.11);
+  --ds-scrim: rgba(42, 20, 22, 0.5);
+
+  --ds-text: #2a1416;
+  --ds-text-muted: #6f5a5c;
+  --ds-text-on-sunk: #63504f;
+
+  --ds-border: #e5d5cd;
+  --ds-border-strong: #7d6560;
+  --ds-sep: #ecdcd1;
+
+  --ds-accent: #b01030;
+  --ds-accent-hover: #8f0a26;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #f8dfe4;
+  --ds-accent-line: #b01030;
+
+  --ds-radius-xs: 5px;
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 18px;
+
+  --ds-shadow-float: 0 12px 32px rgba(42, 20, 22, 0.16), 0 2px 8px rgba(42, 20, 22, 0.06);
+  --ds-shadow-dialog: 0 20px 56px rgba(42, 20, 22, 0.24), 0 4px 14px rgba(42, 20, 22, 0.08);
+}
+
+:root[data-ds-extension-style="rias"][data-ds-extension-theme="dark"] {
+  --ds-bg: #170e11;
+  --ds-surface: #21141a;
+  --ds-surface-raised: #2a1a22;
+  --ds-surface-sunk: #2e1d24;
+  --ds-hover: rgba(244, 232, 236, 0.07);
+  --ds-active: rgba(244, 232, 236, 0.13);
+  --ds-scrim: rgba(0, 0, 0, 0.72);
+
+  --ds-text: #f4e8ec;
+  --ds-text-muted: #c0a5ae;
+  --ds-text-on-sunk: #b898a2;
+
+  --ds-border: #3d2830;
+  --ds-border-strong: #8a6a74;
+  --ds-sep: #33202a;
+
+  --ds-accent: #e11d48;
+  --ds-accent-hover: #fb7185;
+  --ds-accent-ink: #2a0611;
+  --ds-accent-soft: #3a1424;
+  --ds-accent-line: #e11d48;
+
+  --ds-shadow-float: 0 12px 30px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --ds-shadow-dialog: 0 22px 54px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ds-extension-style="rias"]:not([data-ds-extension-theme]) {
+    --ds-bg: #170e11;
+    --ds-surface: #21141a;
+    --ds-surface-raised: #2a1a22;
+    --ds-surface-sunk: #2e1d24;
+    --ds-hover: rgba(244, 232, 236, 0.07);
+    --ds-active: rgba(244, 232, 236, 0.13);
+    --ds-scrim: rgba(0, 0, 0, 0.72);
+    --ds-text: #f4e8ec;
+    --ds-text-muted: #c0a5ae;
+    --ds-text-on-sunk: #b898a2;
+    --ds-border: #3d2830;
+    --ds-border-strong: #8a6a74;
+    --ds-sep: #33202a;
+    --ds-accent: #e11d48;
+    --ds-accent-hover: #fb7185;
+    --ds-accent-ink: #2a0611;
+    --ds-accent-soft: #3a1424;
+    --ds-accent-line: #e11d48;
+  }
+}
+
+/* 04 · Golden Cosplay (Marin Kitagawa): cream paper, hot pink accent, playful radii. */
+:root[data-ds-extension-style="marin"] {
+  --ds-bg: #fdf8f0;
+  --ds-surface: #ffffff;
+  --ds-surface-raised: #ffffff;
+  --ds-surface-sunk: #f5e7d3;
+  --ds-hover: rgba(43, 27, 15, 0.06);
+  --ds-active: rgba(43, 27, 15, 0.11);
+  --ds-scrim: rgba(43, 27, 15, 0.5);
+
+  --ds-text: #2b1b0f;
+  --ds-text-muted: #7a6552;
+  --ds-text-on-sunk: #6f5c48;
+
+  --ds-border: #e8d9c4;
+  --ds-border-strong: #8a7560;
+  --ds-sep: #efe2cc;
+
+  --ds-accent: #e11d74;
+  --ds-accent-hover: #c4125f;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #fde3f0;
+  --ds-accent-line: #e11d74;
+
+  --ds-radius-xs: 8px;
+  --ds-radius-sm: 12px;
+  --ds-radius-md: 16px;
+  --ds-radius-lg: 22px;
+
+  --ds-shadow-float: 0 12px 32px rgba(43, 27, 15, 0.16), 0 2px 8px rgba(43, 27, 15, 0.06);
+  --ds-shadow-dialog: 0 20px 56px rgba(43, 27, 15, 0.24), 0 4px 14px rgba(43, 27, 15, 0.08);
+}
+
+:root[data-ds-extension-style="marin"][data-ds-extension-theme="dark"] {
+  --ds-bg: #1a1114;
+  --ds-surface: #241419;
+  --ds-surface-raised: #2e1a22;
+  --ds-surface-sunk: #331d25;
+  --ds-hover: rgba(253, 242, 246, 0.07);
+  --ds-active: rgba(253, 242, 246, 0.13);
+  --ds-scrim: rgba(0, 0, 0, 0.72);
+
+  --ds-text: #fdf2f6;
+  --ds-text-muted: #c8a8b5;
+  --ds-text-on-sunk: #c29dae;
+
+  --ds-border: #42262e;
+  --ds-border-strong: #906072;
+  --ds-sep: #38202a;
+
+  --ds-accent: #f472b6;
+  --ds-accent-hover: #f9a8d4;
+  --ds-accent-ink: #2a0a1b;
+  --ds-accent-soft: #40172a;
+  --ds-accent-line: #f472b6;
+
+  --ds-shadow-float: 0 12px 30px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --ds-shadow-dialog: 0 22px 54px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ds-extension-style="marin"]:not([data-ds-extension-theme]) {
+    --ds-bg: #1a1114;
+    --ds-surface: #241419;
+    --ds-surface-raised: #2e1a22;
+    --ds-surface-sunk: #331d25;
+    --ds-hover: rgba(253, 242, 246, 0.07);
+    --ds-active: rgba(253, 242, 246, 0.13);
+    --ds-scrim: rgba(0, 0, 0, 0.72);
+    --ds-text: #fdf2f6;
+    --ds-text-muted: #c8a8b5;
+    --ds-text-on-sunk: #c29dae;
+    --ds-border: #42262e;
+    --ds-border-strong: #906072;
+    --ds-sep: #38202a;
+    --ds-accent: #f472b6;
+    --ds-accent-hover: #f9a8d4;
+    --ds-accent-ink: #2a0a1b;
+    --ds-accent-soft: #40172a;
+    --ds-accent-line: #f472b6;
+  }
+}
+
 /* Base typography, box model, selection, caret, and scrollbar polish scoped strictly
    to extension-owned roots so DeepSeek's native page styles stay untouched. */
 :is(

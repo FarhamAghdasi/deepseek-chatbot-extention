@@ -376,6 +376,19 @@
   color: var(--ds-text);
 }
 
+.ds-workspace-picker__input.is-invalid,
+.ds-workspace-picker input.is-invalid {
+  border-color: var(--ds-danger, #b93838) !important;
+  box-shadow: 0 0 0 2px var(--ds-danger-soft, #f9e8e8) !important;
+  animation: ds-invalid-shake 200ms ease-in-out;
+}
+
+@keyframes ds-invalid-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
+
 .ds-workspace-picker__workspace-path {
   margin-top: 4px;
   color: var(--ds-text-muted);

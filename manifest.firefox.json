@@ -1,0 +1,117 @@
+{
+  "manifest_version": 3,
+  "name": "DeepSeek Plan/Build Mode",
+  "version": "1.9.0",
+  "description": "Modern full-screen settings, per-chat workspace and attachment tools, safer diff recovery, shell parsing, and extension-only diagnostics for DeepSeek (Firefox edition).",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ds-mode-shell@farzamv.local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "storage",
+    "nativeMessaging",
+    "scripting",
+    "notifications"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "host_permissions": [
+    "https://chat.deepseek.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "skills/*",
+        "skills/**/*",
+        "styles/*.css",
+        "assets/*"
+      ],
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "lib/rail-history-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "lib/core.js",
+        "lib/character-registry.js",
+        "lib/appearance.js",
+        "lib/console-monitor.js",
+        "lib/notifications.js",
+        "lib/chat-state-watcher.js",
+        "lib/patch-engine.js",
+        "lib/workspace-registry.js",
+        "lib/workspace.js",
+        "lib/git-diff.js",
+        "lib/skills.js",
+        "lib/prompt.js",
+        "lib/diff-renderer.js",
+        "lib/file-tracker.js",
+        "lib/file-interceptor.js",
+        "lib/context-saver.js",
+        "lib/token-meter.js",
+        "lib/turn-exporter.js",
+        "lib/chat-rail.js",
+        "lib/question-card.js",
+        "lib/apply-panel.js",
+        "lib/mode-button.js",
+        "lib/chat-toggle.js",
+        "lib/skills-panel.js",
+        "lib/workspace-picker.js",
+        "lib/sidebar-workspaces.js",
+        "lib/shell-config.js",
+        "lib/shell-executor.js",
+        "lib/shell-settings.js",
+        "lib/shell-card.js",
+        "lib/commands.js",
+        "lib/composer-commands.js",
+        "lib/character-widget.js",
+        "lib/logo-swap.js",
+        "lib/character-editor.js",
+        "content.js"
+      ],
+      "css": [
+        "styles/theme.css",
+        "styles/character-skin.css",
+        "styles/character-editor.css",
+        "styles/toolbar.css",
+        "styles/skills-panel.css",
+        "styles/diff-viewer.css",
+        "styles/apply-panel.css",
+        "styles/command-palette.css",
+        "styles/composer-banner.css",
+        "styles/turn-exporter.css",
+        "styles/question-card.css",
+        "styles/shell.css",
+        "styles/workspace-picker.css",
+        "styles/sidebar-workspaces.css",
+        "styles/console-errors.css",
+        "styles/chat-rail.css",
+        "styles/host-theme.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "128": "icon/icon128.png"
+  }
+}
